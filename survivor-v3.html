@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>INANNA Crypto Survivor v3</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --card: #131924;
+    --border: #232d40;
+    --accent: #f5b942;
+    --accent2: #22c55e;
+    --text: #f3f6fc;
+    --muted: #93a1b8;
+  }
+  body.theme-football { --bg: #091510; --card: #10241b; --border: #1e4232; --accent: #f5b942; --accent2: #22c55e; }
+  body.theme-wbball { --bg: #180b12; --card: #29131f; --border: #4a2238; --accent: #f472b6; --accent2: #fbbf24; }
+  body.theme-mbball { --bg: #09111e; --card: #112038; --border: #1e3a66; --accent: #38bdf8; --accent2: #f5b942; }
+  body.theme-hockey { --bg: #08131a; --card: #0f2330; --border: #1d445c; --accent: #7dd3fc; --accent2: #e2e8f0; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100dvh; display: flex; flex-direction: column; padding: 12px 12px 76px; transition: background 0.25s; }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .badge { background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: var(--accent); padding: 4px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+  .card-title { font-size: 12px; font-weight: 800; color: var(--accent); letter-spacing: 0.4px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .row { display: flex; gap: 8px; }
+  input { width: 100%; background: rgba(0,0,0,0.35); border: 1px solid var(--border); color: var(--text); padding: 9px 10px; border-radius: 10px; font-size: 13px; }
+  .btn { width: 100%; border: none; border-radius: 10px; padding: 10px; font-weight: 800; font-size: 12px; cursor: pointer; background: var(--accent); color: #090d14; }
+  .btn-sec { background: rgba(255,255,255,0.1); color: var(--text); border: 1px solid var(--border); }
+  .btn-green { background: var(--accent2); color: #07120b; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 8px; }
+  .tab { white-space: nowrap; padding: 7px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; background: rgba(255,255,255,0.06); color: var(--muted); border: 1px solid var(--border); cursor: pointer; }
+  .tab.active { background: var(--accent); color: #090d14; border-color: var(--accent); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat-box { background: rgba(0,0,0,0.28); border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
+  .stat-val { font-size: 17px; font-weight: 800; color: var(--accent2); margin: 2px 0; }
+  .player { display: flex; justify-content: space-between; align-items: center; padding: 8px; border-radius: 10px; background: rgba(0,0,0,0.25); border: 1px solid var(--border); margin-bottom: 6px; }
+  .series-dots { display: flex; gap: 4px; margin-top: 4px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.15); }
+  .dot.win { background: var(--accent2); }
+  .dock { position: fixed; bottom: 0; left: 0; right: 0; background: #080b10; border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 10px 12px; }
+  .dock a { text-decoration: none; text-align: center; padding: 9px 6px; border-radius: 10px; font-size: 11px; font-weight: 800; background: #141b29; color: var(--text); border: 1px solid var(--border); }
+  .dock a.gold { border-color: var(--accent); color: var(--accent); }
+  .muted { font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body class="theme-football">
+
+  <div class="header">
+    <div>
+      <div style="font-size:15px;font-weight:900;letter-spacing:0.3px;">IN/ CRYPTO SURVIVOR v3</div>
+      <div class="muted" id="vaultPassLabel">Vault Pass: Not Pre-Registered</div>
+    </div>
+    <span class="badge" id="arenaBadge">TURF ARENA</span>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>1. VAULT PRE-REGISTER &rarr; IN/ TOKENS</span>
+      <span id="tokBal" style="color:var(--accent2);">0 IN/</span>
+    </div>
+    <div class="row" style="margin-bottom:8px;">
+      <input id="vName" placeholder="Vault Name (e.g. chris1)">
+      <input id="vPass" type="password" placeholder="6+ Char Pass">
+    </div>
+    <div class="row">
+      <button class="btn" onclick="preRegister()">Claim 100 IN/</button>
+      <button class="btn btn-sec" onclick="depositEntry()">Deposit Entry (50 IN/)</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>2. DUAL CHAMPIONSHIP RACE</span>
+      <span id="statusBadge" style="color:var(--accent2);">READY</span>
+    </div>
+    <div class="grid2">
+      <div class="stat-box">
+        <div class="muted">SPORTS BRACKET</div>
+        <div class="stat-val" id="sportAlive">3 / 3 ALIVE</div>
+        <div class="muted">Team Loss = Out</div>
+      </div>
+      <div class="stat-box">
+        <div class="muted">IN/ CRYPTO GAIN</div>
+        <div class="stat-val">+14.8%</div>
+        <div class="muted">Stays Live Through Finals</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>3. 5-TOURNAMENT ARENA</span>
+      <span id="paceLabel" class="muted">Weekly Lock</span>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="setSport('wc', this)">1A. NFL Wild Card</button>
+      <button class="tab" onclick="setSport('nfl', this)">1B. NFL Playoffs</button>
+      <button class="tab" onclick="setSport('wncaa', this)">2. Women's NCAA</button>
+      <button class="tab" onclick="setSport('mncaa', this)">3. Men's NCAA</button>
+      <button class="tab" onclick="setSport('nhl', this)">4. NHL Series</button>
+    </div>
+    <div id="hockeyBar" style="display:none;margin-bottom:8px;padding:7px;border-radius:9px;background:rgba(0,0,0,0.25);border:1px solid var(--border);">
+      <div style="font-size:11px;font-weight:700;color:var(--accent);">BEST-OF-7 SERIES TRACKER (3-2 LEAD &bull; +5 OT BONUS)</div>
+      <div class="series-dots">
+        <span class="dot win"></span><span class="dot win"></span><span class="dot"></span><span class="dot win"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      </div>
+    </div>
+    <div id="rosterList"></div>
+    <div class="row" style="margin-top:8px;">
+      <button class="btn btn-sec" onclick="simUpset()">Simulate Upset</button>
+      <button class="btn btn-green" onclick="useShield()">Survivor Shield (25 IN/)</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>4. PRIZES &amp; SAFE-STOP BOUNCE</span>
+      <span id="bounceState" style="color:var(--accent2);">ACTIVE</span>
+    </div>
+    <div class="muted" style="margin-bottom:8px;">
+      &bull; Weekly Challenges (% Profit Funded): Kept Most Players Alive<br>
+      &bull; Not-So-Lucky Prize: Custom INANNA Vault Boost Card<br>
+      &bull; Off-Season Crypto Race &amp; Platform Record Board
+    </div>
+    <button class="btn btn-sec" onclick="toggleBounce()">Toggle Safe-Stop Bounce Vault</button>
+  </div>
+
+  <div class="dock">
+    <a href="https://chris55de-tech.github.io/piggy-vault-v2/app-hub.html">Gift &amp; $1 App</a>
+    <a class="gold" href="https://chris55de-tech.github.io/inanna-platform/">Page 2 Store (24)</a>
+    <a href="https://chris55de-tech.github.io/piggy-vault-v2/">Piggy Vault</a>
+  </div>
+
+<script>
+  let tokens = 0;
+  let alive = 3;
+  let bounce = true;
+  let currentSport = "wc";
+
+  const rosters = {
+    wc: [
+      { name: "QB Starter #1", ppg: "26.4 PPG", starter: true },
+      { name: "RB Flex #2", ppg: "19.8 PPG", starter: true },
+      { name: "WR Bench #3", ppg: "16.2 PPG", starter: false }
+    ],
+    nfl: [
+      { name: "Playoff QB #1", ppg: "28.1 PPG", starter: true },
+      { name: "Playoff WR #2", ppg: "21.5 PPG", starter: true },
+      { name: "Playoff TE #3", ppg: "14.9 PPG", starter: false }
+    ],
+    wncaa: [
+      { name: "Guard Star #1", ppg: "24.7 PPG", starter: true },
+      { name: "Forward #2", ppg: "18.9 PPG", starter: true },
+      { name: "Bench Guard #3", ppg: "13.4 PPG", starter: false }
+    ],
+    mncaa: [
+      { name: "Tourney PG #1", ppg: "23.2 PPG", starter: true },
+      { name: "Tourney Wing #2", ppg: "19.1 PPG", starter: true },
+      { name: "6th Man #3", ppg: "14.0 PPG", starter: false }
+    ],
+    nhl: [
+      { name: "Center Line 1", ppg: "1.45 PPG", starter: true },
+      { name: "Goalie Starter", ppg: ".924 SV%", starter: true },
+      { name: "Defenseman #3", ppg: "0.88 PPG", starter: false }
+    ]
+  };
+
+  function preRegister() {
+    const n = document.getElementById("vName").value.trim() || "player1";
+    const p = document.getElementById("vPass").value.trim();
+    if (p.length < 6) {
+      alert("Enter a 6+ character password to lock your Vault Pass.");
+      return;
+    }
+    let h = 0;
+    for (let i = 0; i < (n + p).length; i++) h = (h * 31 + (n + p).charCodeAt(i)) >>> 0;
+    const hex = h.toString(16).padStart(8, "0");
+    document.getElementById("vaultPassLabel").textContent = "Vault Pass: 0x" + hex + "...5f9c";
+    tokens += 100;
+    document.getElementById("tokBal").textContent = tokens + " IN/";
+  }
+
+  function depositEntry() {
+    if (tokens < 50) {
+      alert("Tap Claim 100 IN/ first to pre-register your vault.");
+      return;
+    }
+    tokens -= 50;
+    document.getElementById("tokBal").textContent = tokens + " IN/";
+    document.getElementById("statusBadge").textContent = "ENTERED";
+  }
+
+  function setSport(code, el) {
+    currentSport = code;
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    el.classList.add("active");
+    document.body.className = "";
+    const badge = document.getElementById("arenaBadge");
+    const pace = document.getElementById("paceLabel");
+    const hBar = document.getElementById("hockeyBar");
+    hBar.style.display = "none";
+    if (code === "wc" || code === "nfl") {
+      document.body.classList.add("theme-football");
+      badge.textContent = "TURF ARENA";
+      pace.textContent = code === "wc" ? "Wild Card -> Div" : "Weekly -> Super Bowl";
+    } else if (code === "wncaa") {
+      document.body.classList.add("theme-wbball");
+      badge.textContent = "CRIMSON COURT";
+      pace.textContent = "Rapid Bracket";
+    } else if (code === "mncaa") {
+      document.body.classList.add("theme-mbball");
+      badge.textContent = "TOURNEY BLUE";
+      pace.textContent = "48 Games / 4 Days";
+    } else {
+      document.body.classList.add("theme-hockey");
+      badge.textContent = "ARCTIC ICE";
+      pace.textContent = "Best-of-7 Series";
+      hBar.style.display = "block";
+    }
+    renderRoster();
+  }
+
+  function renderRoster() {
+    const list = document.getElementById("rosterList");
+    list.innerHTML = "";
+    rosters[currentSport].forEach((p, idx) => {
+      const div = document.createElement("div");
+      div.className = "player";
+      div.innerHTML = `<div><div style="font-size:12px;font-weight:700;">${p.name}</div><div class="muted">${p.ppg}</div></div>
+        <button class="tab ${p.starter ? 'active' : ''}" onclick="toggleStart(${idx})">${p.starter ? 'START' : 'BENCH'}</button>`;
+      list.appendChild(div);
+    });
+  }
+
+  function toggleStart(idx) {
+    rosters[currentSport][idx].starter = !rosters[currentSport][idx].starter;
+    renderRoster();
+  }
+
+  function simUpset() {
+    if (alive > 0) alive--;
+    document.getElementById("sportAlive").textContent = alive + " / 3 ALIVE";
+    document.getElementById("statusBadge").textContent = alive === 0 ? "CRYPTO RACE ONLY" : "UPSET HIT";
+  }
+
+  function useShield() {
+    if (tokens < 25) {
+      alert("Need 25 IN/ tokens for Crypto Survivor Shield.");
+      return;
+    }
+    if (alive < 3) alive++;
+    tokens -= 25;
+    document.getElementById("tokBal").textContent = tokens + " IN/";
+    document.getElementById("sportAlive").textContent = alive + " / 3 ALIVE";
+    document.getElementById("statusBadge").textContent = "SHIELD SAVED";
+  }
+
+  function toggleBounce() {
+    bounce = !bounce;
+    document.getElementById("bounceState").textContent = bounce ? "ACTIVE" : "PAUSED";
+  }
+
+  renderRoster();
+</script>
+</body>
+</html>
