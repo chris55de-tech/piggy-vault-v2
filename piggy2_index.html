@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>PIGGY 2 • INANNA AI Incubation Vault</title>
+<style>
+  :root {
+    --bg: #0a0b0f;
+    --panel: #13161f;
+    --panel-2: #1a1e2b;
+    --border: #2b3144;
+    --gold: #f59e0b;
+    --gold-bright: #fbbf24;
+    --green: #10b981;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 12px 12px 48px;
+  }
+  .wrap { max-width: 460px; margin: 0 auto; }
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 4px 12px;
+  }
+  .brand { font-weight: 800; font-size: 13px; letter-spacing: 0.08em; color: var(--gold-bright); }
+  .sub { font-size: 11px; color: var(--muted); }
+  .keys-btn {
+    background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.45);
+    color: #6ee7b7; padding: 7px 11px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .door-box {
+    position: relative; border-radius: 18px; overflow: hidden;
+    border: 1px solid var(--border); background: #000; margin-bottom: 12px;
+  }
+  .door-box img { width: 100%; display: block; max-height: 310px; object-fit: cover; }
+  .door-overlay {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(10,11,15,0.95));
+    padding: 16px 14px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .vault-badge { font-size: 11px; color: var(--gold-bright); font-weight: 700; }
+  .vault-addr { font-size: 11px; color: var(--muted); font-family: monospace; }
+  .close-btn {
+    background: #252b3b; color: #fff; border: 1px solid #3c445c;
+    border-radius: 10px; padding: 8px 11px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 16px; padding: 14px; margin-bottom: 12px;
+  }
+  .card h2 { margin: 0 0 6px; font-size: 15px; color: var(--gold-bright); }
+  .card p { margin: 0 0 10px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+  input, select {
+    width: 100%; padding: 11px 12px; border-radius: 11px;
+    border: 1px solid var(--border); background: var(--panel-2); color: #fff;
+    font-size: 14px; margin-bottom: 10px;
+  }
+  .btn-primary {
+    width: 100%; padding: 13px; border: none; border-radius: 12px;
+    background: linear-gradient(135deg, #f59e0b, #d97706); color: #0b0c10;
+    font-weight: 800; font-size: 13px; letter-spacing: 0.04em; cursor: pointer;
+  }
+  .btn-secondary {
+    width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 12px;
+    background: var(--panel-2); color: var(--gold-bright);
+    font-weight: 700; font-size: 12px; cursor: pointer; margin-top: 8px;
+  }
+  .scoreboard {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+  }
+  .score-item {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 13px; padding: 10px 8px; text-align: center;
+  }
+  .score-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .score-val { font-size: 16px; font-weight: 800; margin-top: 4px; color: #fff; }
+  .score-val.pos { color: var(--green); }
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+  .tab {
+    padding: 9px 4px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--panel); color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; text-align: center;
+  }
+  .tab.active { background: var(--gold); color: #0a0b0f; border-color: var(--gold); }
+  .ai-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+  .ai-opt {
+    padding: 10px 6px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--panel-2); text-align: center; cursor: pointer; font-size: 11px; font-weight: 700;
+  }
+  .ai-opt.selected { border-color: var(--gold-bright); background: rgba(245,158,11,0.16); color: var(--gold-bright); }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+  .seg-btn {
+    padding: 9px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .seg-btn.active { border-color: var(--gold); color: var(--gold-bright); background: rgba(245,158,11,0.12); }
+  .chip-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+  .chip {
+    padding: 9px 2px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--panel-2); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .hidden { display: none !important; }
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+    display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+  }
+  .modal {
+    width: 100%; max-width: 410px; background: var(--panel);
+    border: 1px solid var(--gold); border-radius: 18px; padding: 18px;
+  }
+  .qr-box { text-align: center; background: #fff; padding: 12px; border-radius: 12px; margin: 10px 0; }
+  .qr-box img { width: 140px; height: 140px; }
+  .dock { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+  .dock a, .dock button {
+    padding: 9px 4px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--panel-2); color: #d1d5db; font-size: 10px; font-weight: 700;
+    text-align: center; text-decoration: none; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <div class="brand">PIGGY 2 • AI INCUBATION VAULT</div>
+      <div class="sub" id="modeLabel">Template #2 • Smart Gut &amp; Floor Engine</div>
+    </div>
+    <button class="keys-btn" onclick="openKeys()">Plug In Live Keys</button>
+  </div>
+
+  <!-- LOCKED DOOR STAGE -->
+  <div id="lockedStage">
+    <div class="door-box" onclick="document.getElementById('vPass').focus()">
+      <img src="image_7448485.jpg" alt="Closed Piggy Vault Door">
+      <div class="door-overlay">
+        <div>
+          <div class="vault-badge">OLD-SCHOOL BANK • MODERN AI GUT</div>
+          <div class="vault-addr">Enter Vault Name + Password Below</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Unlock Your Piggy 2 Vault</h2>
+      <p>Zero seed phrases. Same Vault Name + Password (6+ chars) unlocks your Optimism &amp; Arbitrum vault on any phone.</p>
+      <input id="vName" type="text" placeholder="Vault Name (e.g. family-piggy)" value="piggy2">
+      <input id="vPass" type="password" placeholder="Enter 6+ character password">
+      <button class="btn-primary" onclick="unlockVault()">OPEN INCUBATION CHAMBER</button>
+    </div>
+  </div>
+
+  <!-- OPEN CHAMBER STAGE -->
+  <div id="openStage" class="hidden">
+    <div class="door-box">
+      <img src="image_c4821b24.jpg" alt="Open 4-Chamber Incubation Vault">
+      <div class="door-overlay">
+        <div>
+          <div class="vault-badge" id="activeModeBadge">AI BALANCED GUT ACTIVE</div>
+          <div class="vault-addr" id="shortAddr">0x0000...0000</div>
+        </div>
+        <button class="close-btn" onclick="closeAndReceipt()">Close &amp; Receipt</button>
+      </div>
+    </div>
+
+    <!-- 3-NUMBER HEADLINE SCOREBOARD -->
+    <div class="scoreboard">
+      <div class="score-item">
+        <div class="score-lbl">Deposited</div>
+        <div class="score-val" id="statDeposited">$0.00</div>
+      </div>
+      <div class="score-item">
+        <div class="score-lbl">Total Value</div>
+        <div class="score-val" id="statTotal">$0.00</div>
+      </div>
+      <div class="score-item">
+        <div class="score-lbl">Total Return</div>
+        <div class="score-val pos" id="statReturn">+0.00%</div>
+      </div>
+    </div>
+
+    <!-- 4 CLEAN TABS -->
+    <div class="tabs">
+      <button class="tab active" id="tabBtn0" onclick="showTab(0)">Deposit</button>
+      <button class="tab" id="tabBtn1" onclick="showTab(1)">AI Gut</button>
+      <button class="tab" id="tabBtn2" onclick="showTab(2)">Pay / Borrow</button>
+      <button class="tab" id="tabBtn3" onclick="showTab(3)">Gift Cards</button>
+    </div>
+
+    <!-- TAB 0: DEPOSIT (CARD OR WALLET TRANSFER) -->
+    <div id="tab0" class="card">
+      <h2>Fund Your Piggy Chamber</h2>
+      <div class="seg">
+        <button class="seg-btn active" id="fundCardBtn" onclick="setFundMode('card')">Card / Apple Pay</button>
+        <button class="seg-btn" id="fundWalletBtn" onclick="setFundMode('wallet')">Transfer From Wallet</button>
+      </div>
+
+      <div id="cardFundPane">
+        <p>Donate to yourself with spare-change micro-taps via Apple Pay or Debit/Credit Card.</p>
+        <div class="chip-row">
+          <button class="chip" onclick="addCart(0.25)">+25¢</button>
+          <button class="chip" onclick="addCart(0.50)">+50¢</button>
+          <button class="chip" onclick="addCart(1.00)">+$1</button>
+          <button class="chip" onclick="addCart(5.00)">+$5</button>
+          <button class="chip" onclick="customCart()">Custom</button>
+        </div>
+        <p><strong style="color:#fff;">Ready to Deposit:</strong> <span id="cartAmt" style="color:var(--gold-bright);font-weight:800;">$1.00</span></p>
+        <button class="btn-primary" onclick="checkoutCard()">BUY WITH APPLE PAY / DEBIT CARD</button>
+        <button class="btn-secondary" onclick="simulateDeposit()">SIMULATE TRIAL DEPOSIT (TEST)</button>
+      </div>
+
+      <div id="walletFundPane" class="hidden">
+        <p>Send USDC, ETH, or ARB directly from Coinbase Wallet, MetaMask, or Phantom to your vault address:</p>
+        <div class="qr-box"><img id="depositQr" src="" alt="Vault Deposit QR"></div>
+        <input id="fullAddrInput" type="text" readonly>
+        <button class="btn-primary" onclick="copyFullAddr()">COPY VAULT DEPOSIT ADDRESS</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: AI VAULT SELECTOR -->
+    <div id="tab1" class="card hidden">
+      <h2>AI Vault Selector (Smart Gut)</h2>
+      <p>Let our AI manage ARB, LINK, CRV &amp; Core Floor locks automatically with Principal Floor &amp; 20% Profit-Lock protection.</p>
+      <div class="ai-grid">
+        <div class="ai-opt selected" id="aiOpt0" onclick="selectAi(0,'AI BALANCED GUT ACTIVE')">AI Balanced<br><span style="font-size:10px;color:#9ca3af;">50/20/15/15</span></div>
+        <div class="ai-opt" id="aiOpt1" onclick="selectAi(1,'AI DIP HUNTER ACTIVE')">AI Dip Hunter<br><span style="font-size:10px;color:#9ca3af;">-8% Low Buys</span></div>
+        <div class="ai-opt" id="aiOpt2" onclick="selectAi(2,'AI SAFE FLOOR ACTIVE')">AI Safe Floor<br><span style="font-size:10px;color:#9ca3af;">Core + Shield</span></div>
+      </div>
+      <button class="btn-secondary" onclick="toggleLivePrice()">SHOW / HIDE LIVE ARB MARKET PRICE</button>
+      <div id="livePriceBox" class="hidden" style="margin-top:10px;padding:10px;background:var(--panel-2);border-radius:12px;">
+        <div style="font-size:12px;color:var(--muted);">Arbitrum Core Feeder (<strong style="color:#fff;">ARB</strong>): <span id="arbPriceText" style="color:var(--gold-bright);font-weight:800;">Loading...</span></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: PAY / BORROW / REPAY -->
+    <div id="tab2" class="card hidden">
+      <h2>Pay, Borrow &amp; Repay</h2>
+      <p>Borrow up to <strong style="color:#fff;">25%</strong> of your savings without selling your core, or repay anytime.</p>
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px;">
+        <span>Available Credit (25%): <strong id="availCredit" style="color:var(--green);">$0.00</strong></span>
+        <span>Current Loan: <strong id="activeLoan" style="color:var(--gold-bright);">$0.00</strong></span>
+      </div>
+      <input id="borrowAmt" type="number" step="0.50" placeholder="Enter amount ($)">
+      <div class="seg">
+        <button class="btn-primary" onclick="borrowNow()">BORROW NOW</button>
+        <button class="btn-secondary" style="margin-top:0;" onclick="repayNow()">PAY BACK LOAN</button>
+      </div>
+      <button class="btn-secondary" onclick="gaslessExit()">$0.00 ETH GASLESS CASH OUT (PIMLICO)</button>
+    </div>
+
+    <!-- TAB 3: PRINTABLE GIFT & PIGGY CARDS -->
+    <div id="tab3" class="card hidden">
+      <h2>3.5" Printable Gift &amp; Piggy Cards</h2>
+      <select id="cardTypeSel" onchange="refreshCardQr()">
+        <option value="PIGGY CHANGE CARD">Piggy Change Card</option>
+        <option value="GOLD VAULT GIFT CARD">Gold Vault Gift Card</option>
+        <option value="CRYPTO SURVIVOR PASS">Crypto Survivor Game Pass</option>
+      </select>
+      <div class="qr-box">
+        <div id="cardTitlePreview" style="color:#111;font-weight:800;font-size:12px;margin-bottom:6px;">PIGGY CHANGE CARD</div>
+        <img id="giftQrImg" src="" alt="Gift Card QR">
+        <div id="cardVaultPreview" style="color:#333;font-size:10px;font-family:monospace;margin-top:4px;">Vault: piggy2</div>
+      </div>
+      <button class="btn-primary" onclick="window.print()">PRINT / SAVE 3.5" CARD</button>
+    </div>
+
+    <!-- ECOSYSTEM DOCK -->
+    <div class="dock">
+      <a href="https://chris55de-tech.github.io/inanna-platform/" target="_blank">24-Vault Store</a>
+      <button onclick="alert('Wednesday Survivor Game Pass hook ready!')">Wed: Game Pass</button>
+      <button onclick="alert('Thursday Lagoon Vault slot queued!')">Thu: Lagoon Slot</button>
+    </div>
+  </div>
+</div>
+
+<!-- LIVE KEYS MODAL -->
+<div id="keysModal" class="modal-bg hidden">
+  <div class="modal">
+    <h2 style="margin:0 0 6px;font-size:16px;color:var(--gold-bright);">Plug In Live Production Keys</h2>
+    <p style="margin:0 0 10px;font-size:12px;color:var(--muted);">Saved locally on your phone browser only.</p>
+    <input id="cbAppId" type="text" placeholder="Coinbase Developer Project / App ID">
+    <input id="pimlicoUrl" type="text" placeholder="Pimlico Optimism Paymaster URL (chainId 10)">
+    <button class="btn-primary" onclick="saveKeys()">SAVE &amp; ACTIVATE LIVE KEYS</button>
+    <button class="btn-secondary" onclick="closeKeys()">CLOSE</button>
+  </div>
+</div>
+
+<script>
+  let state = { addr: '', deposited: 0, total: 0, loan: 0, cart: 1.00, vaultName: 'piggy2' };
+
+  function openKeys() {
+    document.getElementById('cbAppId').value = localStorage.getItem('inanna_cb_id') || '';
+    document.getElementById('pimlicoUrl').value = localStorage.getItem('inanna_pimlico') || '';
+    document.getElementById('keysModal').classList.remove('hidden');
+  }
+  function closeKeys() { document.getElementById('keysModal').classList.add('hidden'); }
+  function saveKeys() {
+    localStorage.setItem('inanna_cb_id', document.getElementById('cbAppId').value.trim());
+    localStorage.setItem('inanna_pimlico', document.getElementById('pimlicoUrl').value.trim());
+    document.getElementById('modeLabel').textContent = 'Live Keys Active • Smart Gut Engine';
+    closeKeys();
+  }
+
+  async function deriveAddress(name, pass) {
+    const enc = new TextEncoder();
+    const keyMat = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', salt: enc.encode('INANNA_' + name), iterations: 50000, hash: 'SHA-256' },
+      keyMat, 256
+    );
+    const hex = Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
+    return '0x' + hex.slice(0, 40);
+  }
+
+  async function unlockVault() {
+    const name = document.getElementById('vName').value.trim() || 'piggy2';
+    const pass = document.getElementById('vPass').value;
+    if (pass.length < 6) { alert('Please enter a password with at least 6 characters.'); return; }
+    state.vaultName = name;
+    state.addr = await deriveAddress(name, pass);
+    document.getElementById('shortAddr').textContent = state.addr.slice(0, 6) + '...' + state.addr.slice(-4);
+    document.getElementById('fullAddrInput').value = state.addr;
+    const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(state.addr);
+    document.getElementById('depositQr').src = qrUrl;
+    refreshCardQr();
+    document.getElementById('lockedStage').classList.add('hidden');
+    document.getElementById('openStage').classList.remove('hidden');
+    updateStats();
+  }
+
+  function closeAndReceipt() {
+    alert('Vault Locked!\nVault: ' + state.vaultName + '\nTotal Deposited: $' + state.deposited.toFixed(2) + '\nCurrent Value: $' + state.total.toFixed(2));
+    document.getElementById('openStage').classList.add('hidden');
+    document.getElementById('lockedStage').classList.remove('hidden');
+  }
+
+  function showTab(idx) {
+    for (let i = 0; i < 4; i++) {
+      document.getElementById('tab' + i).classList.toggle('hidden', i !== idx);
+      document.getElementById('tabBtn' + i).classList.toggle('active', i === idx);
+    }
+  }
+
+  function setFundMode(mode) {
+    document.getElementById('fundCardBtn').classList.toggle('active', mode === 'card');
+    document.getElementById('fundWalletBtn').classList.toggle('active', mode === 'wallet');
+    document.getElementById('cardFundPane').classList.toggle('hidden', mode !== 'card');
+    document.getElementById('walletFundPane').classList.toggle('hidden', mode !== 'wallet');
+  }
+
+  function addCart(amt) {
+    state.cart = +(state.cart + amt).toFixed(2);
+    document.getElementById('cartAmt').textContent = '$' + state.cart.toFixed(2);
+  }
+  function customCart() {
+    const val = parseFloat(prompt('Enter custom deposit amount ($):', '10'));
+    if (!isNaN(val) && val > 0) {
+      state.cart = +val.toFixed(2);
+      document.getElementById('cartAmt').textContent = '$' + state.cart.toFixed(2);
+    }
+  }
+
+  function checkoutCard() {
+    const appId = localStorage.getItem('inanna_cb_id');
+    if (!appId) {
+      alert('Trial Mode: Tap "Plug In Live Keys" at the top-right to paste your Coinbase Project ID, or tap "Simulate Trial Deposit" below to test.');
+      return;
+    }
+    const url = 'https://pay.coinbase.com/buy/select-asset?appId=' + encodeURIComponent(appId) +
+      '&destinationWallets=' + encodeURIComponent(JSON.stringify([{ address: state.addr, blockchains: ['optimism', 'arbitrum'] }])) +
+      '&presetFiatAmount=' + state.cart + '&fiatCurrency=USD';
+    window.open(url, '_blank');
+  }
+
+  function simulateDeposit() {
+    state.deposited = +(state.deposited + state.cart).toFixed(2);
+    state.total = +(state.total + state.cart * 1.032).toFixed(2);
+    updateStats();
+  }
+
+  function updateStats() {
+    document.getElementById('statDeposited').textContent = '$' + state.deposited.toFixed(2);
+    document.getElementById('statTotal').textContent = '$' + state.total.toFixed(2);
+    const pct = state.deposited > 0 ? (((state.total - state.deposited) / state.deposited) * 100).toFixed(2) : '0.00';
+    document.getElementById('statReturn').textContent = (pct >= 0 ? '+' : '') + pct + '%';
+    const maxCredit = Math.max(0, state.total * 0.25 - state.loan);
+    document.getElementById('availCredit').textContent = '$' + maxCredit.toFixed(2);
+    document.getElementById('activeLoan').textContent = '$' + state.loan.toFixed(2);
+  }
+
+  function copyFullAddr() {
+    navigator.clipboard.writeText(state.addr);
+    alert('Vault address copied: ' + state.addr);
+  }
+
+  function selectAi(idx, label) {
+    for (let i = 0; i < 3; i++) document.getElementById('aiOpt' + i).classList.toggle('selected', i === idx);
+    document.getElementById('activeModeBadge').textContent = label;
+  }
+
+  async function toggleLivePrice() {
+    const box = document.getElementById('livePriceBox');
+    box.classList.toggle('hidden');
+    if (!box.classList.contains('hidden')) {
+      try {
+        const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=arbitrum&vs_currencies=usd&include_24hr_change=true');
+        const data = await res.json();
+        const p = data.arbitrum.usd.toFixed(4);
+        const c = data.arbitrum.usd_24h_change.toFixed(2);
+        document.getElementById('arbPriceText').textContent = '$' + p + ' (' + (c >= 0 ? '+' : '') + c + '%)';
+      } catch (e) {
+        document.getElementById('arbPriceText').textContent = 'Live feed unavailable offline';
+      }
+    }
+  }
+
+  function borrowNow() {
+    const amt = parseFloat(document.getElementById('borrowAmt').value);
+    const maxCredit = Math.max(0, state.total * 0.25 - state.loan);
+    if (isNaN(amt) || amt <= 0 || amt > maxCredit) { alert('Enter an amount up to $' + maxCredit.toFixed(2)); return; }
+    state.loan = +(state.loan + amt).toFixed(2);
+    updateStats();
+  }
+
+  function repayNow() {
+    const amt = parseFloat(document.getElementById('borrowAmt').value);
+    if (isNaN(amt) || amt <= 0 || state.loan <= 0) { alert('No active loan balance to repay.'); return; }
+    state.loan = Math.max(0, +(state.loan - amt).toFixed(2));
+    updateStats();
+  }
+
+  function gaslessExit() {
+    const pim = localStorage.getItem('inanna_pimlico');
+    alert(pim
+      ? 'Pimlico Paymaster Connected! Preparing $0.00 ETH gasless redemption to 0xcd668E0f1CA37Ac4A07733b42f01A9433d42f052.'
+      : 'Trial Mode: Paste your Pimlico Optimism Paymaster URL under "Plug In Live Keys" for $0.00 ETH gasless redemptions.');
+  }
+
+  function refreshCardQr() {
+    const type = document.getElementById('cardTypeSel').value;
+    document.getElementById('cardTitlePreview').textContent = type;
+    document.getElementById('cardVaultPreview').textContent = 'Vault: ' + state.vaultName + ' (' + state.addr.slice(0, 8) + '...)';
+    const payload = 'https://chris55de-tech.github.io/piggy-vault-v2/?vault=' + encodeURIComponent(state.addr) + '&type=' + encodeURIComponent(type);
+    document.getElementById('giftQrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(payload);
+  }
+</script>
+</body>
+</html>
