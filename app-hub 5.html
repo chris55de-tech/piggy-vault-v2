@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>INANNA • Personal App & 2050 Vault</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.umd.min.js"></script>
+<style>
+:root{--bg:#0b0d12;--card:#141822;--line:#262d3d;--gold:#f59e0b;--txt:#f3f4f6;--mut:#9ca3af;--ok:#10b981;--err:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+body{background:var(--bg);color:var(--txt);padding:16px 14px 90px;line-height:1.45}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.badge{background:var(--card);border:1px solid var(--line);padding:6px 12px;border-radius:20px;font-size:11px;color:var(--gold);font-weight:700;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h3{font-size:14px;color:var(--gold);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.bal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.bal-box{background:#0b0d12;border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.bal-box span{display:block;font-size:10px;color:var(--mut)}
+.bal-box strong{font-size:13px;color:var(--ok)}
+.row{margin-bottom:11px}
+.row label{display:block;font-size:11px;color:var(--mut);margin-bottom:4px}
+.row input,.row select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#0b0d12;color:var(--txt);font-size:13px}
+.btn{width:100%;padding:12px;border-radius:12px;border:none;background:var(--gold);color:#000;font-weight:800;font-size:13px;cursor:pointer;margin-top:4px}
+.btn.ok{background:var(--ok);color:#041b11}
+.btn.sec{background:#1f2536;color:var(--txt);border:1px solid var(--line)}
+.panel{display:none}.panel.on{display:block}
+.gift{border:2px dashed var(--gold);border-radius:14px;padding:14px;background:#0b0d12;text-align:center;margin-top:10px}
+.gift img{width:136px;height:136px;border-radius:8px;background:#fff;padding:6px;margin:8px auto;display:block}
+.tx-log{font-size:11px;color:var(--mut);background:#0b0d12;border:1px solid var(--line);border-radius:10px;padding:10px;max-height:110px;overflow-y:auto;margin-top:8px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#10131c;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px 18px;gap:4px}
+.nav button{background:none;border:none;color:var(--mut);font-size:11px;font-weight:800;padding:8px 2px;border-radius:8px;cursor:pointer}
+.nav button.on{color:var(--gold);background:rgba(245,158,11,.14)}
+@media print{body *{visibility:hidden}#printCard,#printCard *{visibility:visible}#printCard{position:fixed;left:0;top:0;width:3.5in;border:2px solid #000;color:#000;background:#fff}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div><strong style="font-size:16px">INANNA</strong> <span style="color:var(--mut);font-size:12px">• Personal App</span></div>
+  <div class="badge" id="walletStatus" onclick="connectCoinbaseWallet()">Connect Coinbase Wallet</div>
+</div>
+
+<!-- TAB 1: VAULT & LIVE BALANCES -->
+<div id="p-vault" class="panel on">
+  <div class="card">
+    <h3><span>Active Vault & Live On-Chain Telemetry</span><span style="font-size:11px;color:var(--ok)" onclick="refreshBalances()">↻ Refresh</span></h3>
+    <div class="row">
+      <label>Switch Active Wallet (cbW-01 to cbW-11 + Saved Addresses)</label>
+      <select id="walletSelect" onchange="onWalletChange()"></select>
+    </div>
+    <div style="font-size:11px;color:var(--mut);word-break:break-all" id="fullAddrDisplay">0x6e219346Cc69584768467a29eA48c88c03B23c43</div>
+    <div class="bal-grid">
+      <div class="bal-box"><span>Optimism ETH</span><strong id="balOpEth">--</strong></div>
+      <div class="bal-box"><span>Optimism USDC</span><strong id="balOpUsdc">--</strong></div>
+      <div class="bal-box"><span>Arbitrum ETH</span><strong id="balArbEth">--</strong></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+      <button class="btn ok" onclick="openInCoinbaseApp()">Open in Coinbase App</button>
+      <button class="btn sec" onclick="copyActiveAddr()">Copy 0x Address</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Fund Vault (Cash, Card & Coinbase)</h3>
+    <div class="row">
+      <label>Deposit Amount (USD)</label>
+      <input id="depAmt" type="number" value="1.00" step="0.25" min="1">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button class="btn" onclick="launchDeposit()">Apple Pay / Card</button>
+      <button class="btn sec" onclick="showTab('gift')">Print Cash Receipt</button>
+    </div>
+    <div style="font-size:11px;color:var(--mut);margin-top:8px">
+      Project ID: <strong>b54eb368-cb1e-4c22-abb1-f6e3beaa102e</strong> • Direct 0x transfers settle immediately.
+    </div>
+  </div>
+</div>
+
+<!-- TAB 2: REAL PAY & WITHDRAW -->
+<div id="p-pay" class="panel">
+  <div class="card">
+    <h3>Personal Pay & On-Chain Withdraw</h3>
+    <div class="row">
+      <label>Network</label>
+      <select id="txNet">
+        <option value="10">Optimism Mainnet (Chain 10)</option>
+        <option value="42161">Arbitrum One (Chain 42161)</option>
+        <option value="137">Polygon Mainnet (Chain 137)</option>
+      </select>
+    </div>
+    <div class="row">
+      <label>Asset</label>
+      <select id="txAsset">
+        <option value="USDC">USDC (Digital Dollar)</option>
+        <option value="ETH">Native ETH / POL</option>
+      </select>
+    </div>
+    <div class="row">
+      <label>Recipient Address (Pick cbW Slot or Paste 0x)</label>
+      <select id="recipientPreset" onchange="document.getElementById('recipientAddr').value=this.value" style="margin-bottom:6px"></select>
+      <input id="recipientAddr" placeholder="0x...">
+    </div>
+    <div class="row">
+      <label>Amount to Send</label>
+      <input id="sendAmt" type="number" value="1.00" step="0.01">
+    </div>
+    <button class="btn ok" onclick="sendRealTransaction()">SIGN & SEND ON-CHAIN</button>
+    <div class="tx-log" id="txLog">Ready. Connect Coinbase Wallet above to sign real transfers.</div>
+  </div>
+</div>
+
+<!-- TAB 3: 3.5" 2050 GIFT CARD & CASH RECEIPT -->
+<div id="p-gift" class="panel">
+  <div class="card">
+    <h3>Total Print • 3.5" QR Gift Card & Cash Voucher</h3>
+    <div class="row">
+      <label>Card / Voucher Type</label>
+      <select id="voucherType" onchange="renderVoucher()">
+        <option value="Genesis Legacy Card #001 (Unlocks Dec 22, 2050)">Genesis Legacy Gift Card #001 (Dec 22, 2050)</option>
+        <option value="In-Store Cash Vault Receipt ($1 Dollar Bar)">In-Store Cash Vault Receipt ($1 Dollar Bar)</option>
+        <option value="Piggy Change Card">Piggy Change Card ($0.25 - $10)</option>
+      </select>
+    </div>
+    <div class="gift" id="printCard">
+      <div style="font-size:10px;letter-spacing:1px;color:var(--gold);font-weight:800">INANNA CRYPTO ACCESS VAULT</div>
+      <div id="vTitle" style="font-size:14px;font-weight:800;margin:4px 0">Genesis Legacy Gift Card #001 (Dec 22, 2050)</div>
+      <img id="vQr" alt="Vault QR">
+      <div id="vAmount" style="font-size:18px;font-weight:900;color:var(--ok)">$1.00 USD</div>
+      <div id="vAddr" style="font-size:9px;color:var(--mut);margin-top:4px;word-break:break-all"></div>
+      <div style="font-size:9px;color:var(--mut)">Redemption Desk: 0xcd668E0f1CA37Ac4A07733b42f01A9433d42f052</div>
+    </div>
+    <button class="btn" style="margin-top:10px" onclick="window.print()">PRINT / SAVE 3.5" QR CARD</button>
+  </div>
+</div>
+
+<!-- TAB 4: ADDRESSES, MOUNT & KEYS -->
+<div id="p-keys" class="panel">
+  <div class="card">
+    <h3>Mount Existing Vault & Edit cbW-01 – cbW-11</h3>
+    <div class="row">
+      <label>Mounted Existing Vault 0x Address</label>
+      <input id="customVaultInput" placeholder="0x...">
+    </div>
+    <div class="row">
+      <label>Railway Backend URL (Optional for CDP Session Token)</label>
+      <input id="railwayUrl" placeholder="https://your-app.up.railway.app">
+    </div>
+    <div id="cbwEditor"></div>
+    <button class="btn ok" onclick="saveSettings()">SAVE ALL ON IPHONE</button>
+    <div style="margin-top:10px;text-align:center">
+      <a href="https://chris55de-tech.github.io/inanna-platform/trade-hub.html" style="color:var(--gold);font-size:12px;font-weight:700">Open Breathable Trade Hub →</a>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <button id="n-vault" class="on" onclick="showTab('vault')">VAULT</button>
+  <button id="n-pay" onclick="showTab('pay')">PAY / SEND</button>
+  <button id="n-gift" onclick="showTab('gift')">2050 CARD</button>
+  <button id="n-keys" onclick="showTab('keys')">ADDRESSES</button>
+</div>
+
+<script>
+const WALLETS = [
+  {id:'cbW-01', name:'Mother Core (Owner Cold)', def:'0x6e219346Cc69584768467a29eA48c88c03B23c43'},
+  {id:'cbW-06', name:'Store, Gift Card & Botti 5 Ops', def:'0xcd668E0f1CA37Ac4A07733b42f01A9433d42f052'},
+  {id:'TRACK-01', name:'Verified Token Tracking Wallet', def:'0x301ef53266ca92d8aa2cdad0490878f5f1fa3b91'},
+  {id:'cbW-02', name:'Network Share-Build (SOL/ARB/OP)', def:''},
+  {id:'cbW-03', name:'Presale & Launchpad Sandbox', def:''},
+  {id:'cbW-04', name:'Medical & Biotech Vault', def:''},
+  {id:'cbW-05', name:'6-Year Trial & Dust Archive', def:''},
+  {id:'cbW-07', name:'Coinbase Wallet 07', def:''},
+  {id:'cbW-08', name:'Coinbase Wallet 08', def:''},
+  {id:'cbW-09', name:'Coinbase Wallet 09', def:''},
+  {id:'cbW-10', name:'Coinbase Wallet 10', def:''},
+  {id:'cbW-11', name:'Coinbase Wallet 11', def:''}
+];
+
+const USDC_ADDR = {
+  10: '0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85',
+  42161: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831',
+  137: '0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359'
+};
+const ERC20_ABI = [
+  'function balanceOf(address) view returns (uint256)',
+  'function transfer(address to, uint256 amount) returns (bool)'
+];
+
+let connectedSigner = null;
+
+function getAddr(id){
+  const s = localStorage.getItem('inanna_w_' + id);
+  if(s) return s;
+  const f = WALLETS.find(w => w.id === id);
+  return f ? f.def : '';
+}
+
+function getActiveAddr(){
+  const mounted = localStorage.getItem('inanna_mounted_vault');
+  const sel = document.getElementById('walletSelect').value;
+  if(sel === 'MOUNTED' && mounted) return mounted;
+  return getAddr(sel) || '0x6e219346Cc69584768467a29eA48c88c03B23c43';
+}
+
+function init(){
+  const wSel = document.getElementById('walletSelect');
+  const rSel = document.getElementById('recipientPreset');
+  const ed = document.getElementById('cbwEditor');
+  wSel.innerHTML = ''; rSel.innerHTML = ''; ed.innerHTML = '';
+
+  const mounted = localStorage.getItem('inanna_mounted_vault') || '';
+  document.getElementById('customVaultInput').value = mounted;
+  document.getElementById('railwayUrl').value = localStorage.getItem('inanna_railway_url') || '';
+
+  if(mounted){
+    wSel.add(new Option(`Mounted Vault (${mounted.slice(0,6)}...${mounted.slice(-4)})`, 'MOUNTED'));
+    rSel.add(new Option(`Mounted Vault (${mounted.slice(0,6)}...)`, mounted));
+  }
+
+  WALLETS.forEach(w => {
+    const a = getAddr(w.id);
+    wSel.add(new Option(`${w.id} • ${w.name} ${a ? '('+a.slice(0,6)+'...)' : ''}`, w.id));
+    if(a) rSel.add(new Option(`${w.id} • ${w.name}`, a));
+    ed.innerHTML += `<div class="row"><label>${w.id} — ${w.name}</label><input id="ed_${w.id}" value="${a}" placeholder="0x..."></div>`;
+  });
+
+  if(rSel.options.length > 0) document.getElementById('recipientAddr').value = rSel.options[0].value;
+  onWalletChange();
+}
+
+function onWalletChange(){
+  const addr = getActiveAddr();
+  document.getElementById('fullAddrDisplay').textContent = addr;
+  renderVoucher();
+  refreshBalances();
+}
+
+async function refreshBalances(){
+  const addr = getActiveAddr();
+  if(!addr || !addr.startsWith('0x') || addr.length !== 42) return;
+  try{
+    const opProv = new ethers.JsonRpcProvider('https://mainnet.optimism.io');
+    const arbProv = new ethers.JsonRpcProvider('https://arb1.arbitrum.io/rpc');
+    const [opEth, arbEth] = await Promise.all([opProv.getBalance(addr), arbProv.getBalance(addr)]);
+    document.getElementById('balOpEth').textContent = parseFloat(ethers.formatEther(opEth)).toFixed(4);
+    document.getElementById('balArbEth').textContent = parseFloat(ethers.formatEther(arbEth)).toFixed(4);
+    const usdc = new ethers.Contract(USDC_ADDR[10], ERC20_ABI, opProv);
+    const uBal = await usdc.balanceOf(addr);
+    document.getElementById('balOpUsdc').textContent = '$' + parseFloat(ethers.formatUnits(uBal, 6)).toFixed(2);
+  }catch(e){
+    document.getElementById('balOpEth').textContent = '0.0000';
+    document.getElementById('balOpUsdc').textContent = '$0.00';
+    document.getElementById('balArbEth').textContent = '0.0000';
+  }
+}
+
+async function connectCoinbaseWallet(){
+  if(window.ethereum){
+    try{
+      const provider = new ethers.BrowserProvider(window.ethereum);
+      await provider.send('eth_requestAccounts', []);
+      connectedSigner = await provider.getSigner();
+      const userAddr = await connectedSigner.getAddress();
+      document.getElementById('walletStatus').textContent = 'Connected: ' + userAddr.slice(0,6) + '...' + userAddr.slice(-4);
+      document.getElementById('walletStatus').style.color = '#10b981';
+      logTx('Wallet connected: ' + userAddr);
+    }catch(err){
+      logTx('Connection cancelled: ' + err.message);
+    }
+  }else{
+    openInCoinbaseApp();
+  }
+}
+
+function openInCoinbaseApp(){
+  const dappUrl = encodeURIComponent(window.location.href);
+  window.location.href = `https://go.cb-w.com/dapp?cb_url=${dappUrl}`;
+}
+
+async function sendRealTransaction(){
+  const to = document.getElementById('recipientAddr').value.trim();
+  const amt = document.getElementById('sendAmt').value;
+  const asset = document.getElementById('txAsset').value;
+  const chainId = parseInt(document.getElementById('txNet').value);
+
+  if(!to.startsWith('0x') || to.length !== 42){ alert('Enter a valid 0x recipient address.'); return; }
+  if(!window.ethereum){ openInCoinbaseApp(); return; }
+
+  try{
+    const provider = new ethers.BrowserProvider(window.ethereum);
+    await provider.send('eth_requestAccounts', []);
+    try{
+      await window.ethereum.request({method:'wallet_switchEthereumChain', params:[{chainId:'0x'+chainId.toString(16)}]});
+    }catch(sw){}
+    const signer = await provider.getSigner();
+    let tx;
+    if(asset === 'ETH'){
+      tx = await signer.sendTransaction({to, value: ethers.parseEther(amt)});
+    }else{
+      const token = new ethers.Contract(USDC_ADDR[chainId], ERC20_ABI, signer);
+      tx = await token.transfer(to, ethers.parseUnits(amt, 6));
+    }
+    logTx(`Sent ${amt} ${asset}! Hash: ${tx.hash}`);
+    await tx.wait();
+    logTx('Confirmed on-chain!');
+    refreshBalances();
+  }catch(e){
+    logTx('Tx Error: ' + (e.shortMessage || e.message));
+  }
+}
+
+async function launchDeposit(){
+  const amt = parseFloat(document.getElementById('depAmt').value || '1');
+  const dest = getActiveAddr();
+  const rw = localStorage.getItem('inanna_railway_url');
+  if(rw){
+    try{
+      const res = await fetch(rw.replace(/\/$/,'') + '/onramp-session', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({address: dest, amount: amt})
+      });
+      const data = await res.json();
+      if(data.onrampUrl){ window.open(data.onrampUrl, '_blank'); return; }
+    }catch(e){}
+  }
+  const appId = 'b54eb368-cb1e-4c22-abb1-f6e3beaa102e';
+  const url = `https://pay.coinbase.com/buy/select-asset?appId=${appId}&destinationWallets=${encodeURIComponent(JSON.stringify([{address:dest,blockchains:['optimism','arbitrum','polygon']}]))}&presetFiatAmount=${amt}&fiatCurrency=USD`;
+  window.open(url, '_blank');
+}
+
+function renderVoucher(){
+  const t = document.getElementById('voucherType').value;
+  const amt = parseFloat(document.getElementById('depAmt').value || '1').toFixed(2);
+  const addr = getActiveAddr();
+  document.getElementById('vTitle').textContent = t;
+  document.getElementById('vAmount').textContent = '$' + amt + ' USD';
+  document.getElementById('vAddr').textContent = 'Vault: ' + addr;
+  const qrData = encodeURIComponent(`ethereum:${addr}@10`);
+  document.getElementById('vQr').src = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${qrData}`;
+}
+
+function saveSettings(){
+  const mv = document.getElementById('customVaultInput').value.trim();
+  const rw = document.getElementById('railwayUrl').value.trim();
+  if(mv) localStorage.setItem('inanna_mounted_vault', mv);
+  localStorage.setItem('inanna_railway_url', rw);
+  WALLETS.forEach(w => {
+    const v = document.getElementById('ed_' + w.id).value.trim();
+    localStorage.setItem('inanna_w_' + w.id, v);
+  });
+  init();
+  alert('All addresses & settings saved on your iPhone.');
+}
+
+function copyActiveAddr(){
+  navigator.clipboard.writeText(getActiveAddr());
+  alert('Copied: ' + getActiveAddr());
+}
+
+function logTx(msg){
+  const el = document.getElementById('txLog');
+  el.innerHTML = `<div>• ${msg}</div>` + el.innerHTML;
+}
+
+function showTab(t){
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('on'));
+  document.getElementById('p-' + t).classList.add('on');
+  document.getElementById('n-' + t).classList.add('on');
+  if(t === 'gift') renderVoucher();
+}
+
+init();
+</script>
+</body>
+</html>
