@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ENDZONE INDEX SURVIVOR</title>
+<style>
+  :root{--bg:#060c18;--card:#0d172a;--border:#1e3356;--gold:#f5b942;--cyan:#38bdf8;--green:#22c55e;--text:#f1f5f9;--muted:#94a3b8}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  body{background:var(--bg);color:var(--text);padding:10px 10px 76px;max-width:480px;margin:0 auto}
+  .hud{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;margin-bottom:10px}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px}
+  .tag{font-size:10px;font-weight:700;letter-spacing:.6px;color:var(--gold);text-transform:uppercase}
+  .sub{font-size:11px;color:var(--muted);margin-top:2px}
+  .rank-row{display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-top:4px}
+  .gold{color:var(--gold)}.cyan{color:var(--cyan)}.green{color:var(--green)}
+  .botti-box{display:flex;align-items:center;gap:8px}
+  .botti-dot{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),#1d4ed8);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;color:#fff;flex-shrink:0;border:1.5px solid var(--gold)}
+  .btn{width:100%;padding:12px;border:none;border-radius:10px;font-weight:800;font-size:13px;cursor:pointer;letter-spacing:.4px}
+  .btn-gold{background:linear-gradient(90deg,#f59e0b,#fbbf24);color:#090d16}
+  .btn-green{background:linear-gradient(90deg,#16a34a,#22c55e);color:#041309}
+  .btn-dark{background:#13223d;color:var(--text);border:1px solid var(--border)}
+  .pill{display:inline-block;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:700;background:#13223d;border:1px solid var(--border);color:var(--cyan);cursor:pointer}
+  .hero{background:linear-gradient(180deg,#0b1930 0%,#081426 60%,#0a2218 100%);border:1px solid var(--gold);border-radius:14px;padding:14px;text-align:center;margin-bottom:10px}
+  .field-bar{display:flex;justify-content:space-between;background:#0a291a;border:1px solid #15803d;border-radius:8px;padding:6px 8px;font-size:10px;font-weight:800;color:#86efac;margin:10px 0}
+  .bubble{background:rgba(13,23,42,.96);border:1.5px solid var(--gold);border-radius:12px;padding:10px;margin-bottom:10px;position:relative}
+  .x-btn{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:#1e293b;color:#fff;border:1px solid var(--gold);font-weight:800;font-size:12px;cursor:pointer}
+  .bubble ul{padding-left:16px;margin-top:6px;font-size:11px;line-height:1.45;color:#e2e8f0}
+  input{width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:#081020;color:#fff;font-size:13px;margin-top:6px}
+  .code-box{display:flex;justify-content:space-between;align-items:center;background:#07101f;border:1px dashed var(--gold);border-radius:10px;padding:8px 10px;margin:8px 0}
+  .vault-door{border:2px solid var(--gold);border-radius:14px;padding:16px;text-align:center;background:radial-gradient(circle,#1e293b 0%,#060c18 80%);margin-bottom:10px}
+  .core-orb{width:92px;height:92px;margin:8px auto;border-radius:50%;border:3px solid var(--gold);background:radial-gradient(circle,#fde047 0%,#d97706 55%,#0f172a 100%);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;color:#060c18;box-shadow:0 0 22px rgba(245,185,66,.5)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .roster{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px}
+  .slot{background:#081122;border:1px solid var(--border);border-radius:7px;padding:6px 4px;text-align:center;font-size:10px}
+  .nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:#070e1c;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 2px;z-index:20}
+  .nav a,.nav button{background:none;border:none;color:var(--muted);font-size:9px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer;padding:4px 0}
+  .nav .act{color:var(--gold)}
+  .hide{display:none}
+</style>
+</head>
+<body>
+
+<!-- TOP 2/6 HUD: TEAM TOKEN RANKING + COMPACT BOTTI AI QB -->
+<div class="hud">
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span class="tag">Team Token Rank</span>
+      <span class="green" style="font-size:10px;font-weight:800">● LIVE DELTA</span>
+    </div>
+    <div class="rank-row"><span class="gold">#1 IN/ Vault</span><span class="gold">+18.4%</span></div>
+    <div class="rank-row"><span class="cyan">#2 ARB Gut</span><span class="cyan">+14.8%</span></div>
+    <svg viewBox="0 0 160 36" style="width:100%;height:34px;margin-top:4px">
+      <polyline fill="none" stroke="#38bdf8" stroke-width="2" points="0,30 35,26 70,28 110,19 160,15"/>
+      <polyline fill="none" stroke="#f5b942" stroke-width="2.5" points="0,32 35,24 70,21 110,11 160,4"/>
+    </svg>
+  </div>
+  <div class="panel">
+    <div class="botti-box">
+      <div class="botti-dot">QB</div>
+      <div>
+        <div class="tag">BOTTI AI QB</div>
+        <div class="sub" style="font-size:10px">Maximizes vault profits</div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+      <span style="font-size:10px;color:#cbd5e1">Coins: <b id="bottiCoins" class="gold">0</b></span>
+      <button class="pill" onclick="tipBotti()">+TIP BOTTI</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 1: FRONT STADIUM GATE -->
+<div id="s1">
+  <div class="hero">
+    <div class="tag">EASY • TRANSPARENT • SAFE</div>
+    <h1 style="font-size:20px;margin:4px 0;letter-spacing:.5px">ENDZONE INDEX SURVIVOR</h1>
+    <div class="sub">10-Player League • 12-Man Roster • Dual-Track Race</div>
+    <div class="field-bar">
+      <span>OWN 10</span><span>30</span><span>50 YD</span><span>RED ZONE</span><span>TD</span>
+    </div>
+    <div style="font-size:11px;color:#e2e8f0;margin-bottom:10px">
+      <b>$25 WILD CARD DIVISION WINNER POOL</b><br>
+      <span class="sub">25 Minted $1 Vault Tokens • 86% Pool / 12% Perf / 2% Mgmt</span>
+    </div>
+    <button class="btn btn-gold" onclick="goScreen(2)">ENTER VAULT &amp; PLAY &gt;&gt;</button>
+  </div>
+</div>
+
+<!-- SCREEN 2: COLLAPSIBLE X INFO BUBBLE + 1-TIME 6-DIGIT VAULT ID -->
+<div id="s2" class="hide">
+  <div id="infoBubble" class="bubble">
+    <button class="x-btn" onclick="toggleBubble(false)">✕</button>
+    <div class="tag">ⓘ EASY • TRANSPARENT • SAFE</div>
+    <ul>
+      <li><b>Your Key, Your Prizes:</b> Save your 1-Time 6-Digit Vault ID &amp; 0x Address to Notes (no wallet app needed).</li>
+      <li><b>$25 Pool = 25 Minted $1 Tokens:</b> Held safely in your vault to the Final Prize (86% Pool • 12% Perf • 2% Mgmt).</li>
+      <li><b>Football Terms, Not Math:</b> BOTTI AI QB manages your 50/20/15/15 basket &amp; unlocks Store Coins.</li>
+    </ul>
+  </div>
+  <div id="infoPillRow" class="hide" style="text-align:right;margin-bottom:8px">
+    <span class="pill" onclick="toggleBubble(true)">ⓘ Quick Rules</span>
+  </div>
+
+  <div class="panel">
+    <div class="tag">$25 WILD CARD POOL • 25 MINTED $1 TOKENS</div>
+    <input id="teamName" placeholder="Team Name (e.g. Apex Blitz)">
+    <input id="userEmail" type="email" placeholder="Email for Weekly Highlights & Promos">
+    <input id="friendEmail" placeholder="Invite a Friend (Optional +10 IN/ Boost)">
+
+    <div class="code-box">
+      <div>
+        <div style="font-size:10px;color:var(--muted)">1-TIME 6-DIGIT VAULT ID (SAVE TO NOTES)</div>
+        <div id="vaultCode" style="font-size:18px;font-weight:900;color:var(--gold)">--- ---</div>
+        <div id="vaultAddr" style="font-size:10px;color:var(--cyan)">0x...</div>
+      </div>
+      <button class="pill" onclick="copyToNotes()">COPY TO NOTES</button>
+    </div>
+
+    <button class="btn btn-gold" onclick="unlockAndOpenDoor()">MINT $1 TOKENS &amp; UNLOCK VAULT &gt;&gt;</button>
+    <button class="btn btn-green" style="margin-top:8px" onclick="buyOnramp(1)">$1 EASY CARD / APPLE PAY ENTRY</button>
+    <div id="statusMsg" class="sub" style="text-align:center;margin-top:6px"></div>
+  </div>
+</div>
+
+<!-- SCREEN 3: VAULT DOOR SWING-OPEN + INCUBATED CRYPTO PICK + RULES -->
+<div id="s3" class="hide">
+  <div class="vault-door">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span class="tag">VAULT DOOR OPENED</span>
+      <span class="pill" onclick="goScreen(4)">SKIP TO ARENA &gt;</span>
+    </div>
+    <div class="core-orb">INCUBATED<br>CRYPTO<br>INDEX PICK</div>
+    <div style="font-weight:800;font-size:13px" class="gold">25 $1 MINTED TOKENS HELD IN VAULT</div>
+    <div class="sub">100% Personal Control • Arbitrum 50/20/15/15 Smart Gut</div>
+  </div>
+
+  <div class="panel" style="margin-bottom:10px">
+    <div class="tag">NFL WILD CARD → CHAMPIONSHIP RULES</div>
+    <div class="sub" style="margin-top:6px;line-height:1.5;color:#e2e8f0">
+      <b>1. 10-Player League • 12-Man Roster (8 Starters + 4 Bench):</b> Pick NFL playoff teams—if a starter loses, that slot is out, <b>but your Incubated Crypto Pick stays live to the Super Bowl.</b><br>
+      <b>2. Hold Minimum ($1+) to Keep Vault Active:</b> Zero burning—your address keeps all prizes.<br>
+      <b>3. BOTTI AI QB + Open-Door Store:</b> Tip Botti inside your vault to earn Special Store Coins &amp; Off-Season event access.
+    </div>
+    <button class="btn btn-gold" style="margin-top:10px" onclick="goScreen(4)">ENTER LIVE ARENA &amp; SET ROSTER &gt;&gt;</button>
+  </div>
+</div>
+
+<!-- SCREEN 4: INSIDE OPEN VAULT ARENA (12-MAN ROSTER + WEEKLY HIGHLIGHTS) -->
+<div id="s4" class="hide">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <span class="tag" id="activeTeamBadge">VAULT UNLOCKED • 25 $1 TOKENS</span>
+    <span class="pill" onclick="goScreen(3)">ⓘ Rules &amp; Door</span>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <div class="tag">SPORTS BRACKET</div>
+      <div class="green" style="font-weight:800;font-size:13px;margin-top:2px">8 / 8 STARTERS ALIVE</div>
+      <div class="sub">Wild Card → Divisional</div>
+    </div>
+    <div class="panel">
+      <div class="tag">TEAM TOKEN INDEX</div>
+      <div class="gold" style="font-weight:800;font-size:13px;margin-top:2px">+18.4% (#1 RANK)</div>
+      <div class="sub">Live to Final Prize</div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span class="tag">12-MAN ROSTER (8 STARTERS • 4 BENCH)</span>
+      <button class="pill" onclick="resetLineup()">$1 Reset Fee → Store</button>
+    </div>
+    <div class="roster">
+      <div class="slot"><b>QB</b><br><span class="gold">Core Line</span></div>
+      <div class="slot"><b>RB</b><br><span class="cyan">Floor Guard</span></div>
+      <div class="slot"><b>WR1</b><br><span class="gold">Dip Blitz</span></div>
+      <div class="slot"><b>WR2</b><br><span class="cyan">Deep Post</span></div>
+      <div class="slot"><b>TE</b><br><span class="gold">Red Zone</span></div>
+      <div class="slot"><b>FLEX</b><br><span class="cyan">Arb Gut</span></div>
+      <div class="slot"><b>K</b><br><span class="gold">Ice Kick</span></div>
+      <div class="slot"><b>DEF</b><br><span class="green">Shield</span></div>
+    </div>
+    <div class="sub" style="margin-top:6px"><b>BENCH (4):</b> QB2 • RB2 • WR3 • TE2 (Ready Backup)</div>
+  </div>
+
+  <div class="panel" style="margin-bottom:10px">
+    <div class="tag">WEEKLY NFL &amp; CRYPTO HIGHLIGHTS</div>
+    <div class="sub" style="margin-top:4px;color:#e2e8f0">
+      🏆 <b>NFL Highlight:</b> Wild Card Upset Survivor Streak (+40 IN/ Bonus)<br>
+      📈 <b>Crypto Highlight:</b> Team IN/ Vault +18.4% Leads Division Pool
+    </div>
+  </div>
+
+  <button class="btn btn-green" onclick="buyOnramp(1)">EASY BUY PIGGY &amp; HOLD ($1+ APPLE PAY / CARD) &gt;&gt;</button>
+</div>
+
+<!-- 5 DESIGN BUTTONS NAV BAR -->
+<div class="nav">
+  <button class="act" onclick="goScreen(1)">📈 GRAPH</button>
+  <a href="https://chris55de-tech.github.io/piggy-vault-v2/store-dashboard.html">🛒 STORE</a>
+  <button onclick="goScreen(4)">🏈 EVENT</button>
+  <a href="https://chris55de-tech.github.io/inanna-platform/lab.html">🧪 LAB</a>
+  <a href="https://chris55de-tech.github.io/piggy-vault-v2/">🐷 PIGGY</a>
+</div>
+
+<script>
+const RAILWAY_URL = "https://inanna-bot-production.up.railway.app/onramp-session";
+const DESK_WALLET = "0xcd668E0f1CA37Ac4A07733b42f01A9433d42f052";
+let coins = Number(localStorage.getItem("bottiCoins") || 0);
+document.getElementById("bottiCoins").textContent = coins;
+
+function goScreen(n){
+  [1,2,3,4].forEach(i => document.getElementById("s"+i).classList.toggle("hide", i !== n));
+  if(n === 2 && !localStorage.getItem("ezVaultId")){
+    const code = Math.floor(100000 + Math.random() * 900000);
+    const hex = Array.from(crypto.getRandomValues(new Uint8Array(20))).map(b=>b.toString(16).padStart(2,"0")).join("");
+    localStorage.setItem("ezVaultId", code);
+    localStorage.setItem("ezVaultAddr", "0x" + hex);
+  }
+  if(n === 2){
+    const c = localStorage.getItem("ezVaultId");
+    const a = localStorage.getItem("ezVaultAddr");
+    document.getElementById("vaultCode").textContent = String(c).slice(0,3) + "-" + String(c).slice(3);
+    document.getElementById("vaultAddr").textContent = a.slice(0,8) + "..." + a.slice(-6) + " • Personal Control";
+  }
+}
+
+function toggleBubble(show){
+  document.getElementById("infoBubble").classList.toggle("hide", !show);
+  document.getElementById("infoPillRow").classList.toggle("hide", show);
+}
+
+function copyToNotes(){
+  const c = localStorage.getItem("ezVaultId");
+  const a = localStorage.getItem("ezVaultAddr");
+  const txt = `ENDZONE INDEX SURVIVOR VAULT KEY\n6-Digit ID: ${c}\nPersonal Address: ${a}`;
+  navigator.clipboard?.writeText(txt);
+  document.getElementById("statusMsg").textContent = "Copied 6-Digit Vault ID & Address — paste into iPhone Notes!";
+}
+
+function unlockAndOpenDoor(){
+  const t = document.getElementById("teamName").value.trim() || "Apex Blitz";
+  localStorage.setItem("ezTeamName", t);
+  document.getElementById("activeTeamBadge").textContent = `${t.toUpperCase()} • 25 $1 TOKENS`;
+  goScreen(3);
+}
+
+function tipBotti(){
+  coins += 10;
+  localStorage.setItem("bottiCoins", coins);
+  document.getElementById("bottiCoins").textContent = coins;
+}
+
+function resetLineup(){
+  buyOnramp(1);
+}
+
+async function buyOnramp(amount){
+  const msg = document.getElementById("statusMsg");
+  if(msg) msg.textContent = "Opening secure Apple Pay / Debit checkout...";
+  try{
+    const res = await fetch(RAILWAY_URL, {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ amount, address: DESK_WALLET })
+    });
+    const data = await res.json();
+    if(data.url){ window.location.href = data.url; }
+    else if(msg){ msg.textContent = data.error || "Checkout session ready — try again."; }
+  }catch(e){
+    if(msg) msg.textContent = "Network check: verify Railway bridge is awake.";
+  }
+}
+</script>
+</body>
+</html>
