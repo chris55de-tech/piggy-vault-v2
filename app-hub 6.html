@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>INANNA • 3.5" Gift Card & $1 Coin App</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --card: #0f172a;
+    --border: #1e293b;
+    --gold: #f59e0b;
+    --gold-glow: rgba(245, 158, 11, 0.25);
+    --cyan: #22d3ee;
+    --green: #10b981;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 14px 14px 86px; max-width: 460px; margin: 0 auto; }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .title { font-size: 17px; font-weight: 800; color: var(--gold); letter-spacing: 0.4px; }
+  .sub { font-size: 11px; color: var(--muted); }
+  .pill { background: rgba(16,185,129,0.15); border: 1px solid var(--green); color: var(--green); font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; }
+  .trust { background: rgba(34,211,238,0.08); border: 1px solid rgba(34,211,238,0.35); border-radius: 10px; padding: 8px 10px; font-size: 11px; color: var(--cyan); text-align: center; margin-bottom: 12px; font-weight: 600; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .section-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.6px; margin-bottom: 8px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+  .amt-btn { background: #1e293b; border: 1px solid #334155; color: var(--text); font-weight: 800; font-size: 14px; padding: 10px 0; border-radius: 10px; cursor: pointer; }
+  .amt-btn.active { background: var(--gold); color: #000; border-color: var(--gold); box-shadow: 0 0 12px var(--gold-glow); }
+  .type-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+  .type-btn { background: #1e293b; border: 1px solid #334155; color: var(--muted); font-size: 11px; font-weight: 700; padding: 8px 4px; border-radius: 9px; cursor: pointer; text-align: center; }
+  .type-btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(34,211,238,0.12); }
+  input { width: 100%; background: #090e1a; border: 1px solid #334155; color: var(--text); padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 8px; }
+  .pay-btn { width: 100%; background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; font-weight: 800; font-size: 14px; padding: 13px; border-radius: 12px; cursor: pointer; letter-spacing: 0.3px; box-shadow: 0 4px 16px rgba(16,185,129,0.3); }
+  .pay-btn:disabled { opacity: 0.6; }
+  .gift-preview { background: linear-gradient(145deg, #172033, #0b1120); border: 1.5px solid var(--gold); border-radius: 14px; padding: 14px; position: relative; }
+  .gift-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .gift-badge { font-size: 10px; font-weight: 800; color: #000; background: var(--gold); padding: 3px 8px; border-radius: 6px; }
+  .gift-val { font-size: 24px; font-weight: 900; color: var(--gold); }
+  .gift-meta { font-size: 11px; color: var(--muted); line-height: 1.45; margin-bottom: 10px; }
+  .qr-box { display: flex; align-items: center; gap: 10px; background: #070b14; border: 1px solid #1e293b; border-radius: 10px; padding: 8px; }
+  .qr-svg { width: 58px; height: 58px; background: #fff; padding: 4px; border-radius: 6px; flex-shrink: 0; }
+  .row-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .sec-btn { background: #1e293b; border: 1px solid #334155; color: var(--text); font-size: 12px; font-weight: 700; padding: 9px; border-radius: 10px; cursor: pointer; }
+  .desk { font-size: 10px; color: var(--muted); word-break: break-all; background: #070b14; padding: 8px; border-radius: 8px; border: 1px solid #1e293b; }
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #090e1a; border-top: 1px solid #1e293b; display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px; max-width: 460px; margin: 0 auto; z-index: 50; }
+  .nav a { color: var(--muted); text-decoration: none; font-size: 10px; font-weight: 700; text-align: center; display: flex; flex-direction: column; gap: 2px; }
+  .nav a.active { color: var(--gold); }
+  @media print {
+    body { background: #fff; color: #000; padding: 0; }
+    .no-print, .nav { display: none !important; }
+    .gift-preview { border: 2px solid #000; background: #fff; color: #000; width: 3.5in; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header no-print">
+  <div>
+    <div class="title">INANNA • GIFT & $1 COIN HUB</div>
+    <div class="sub">3.5" Printable QR Cards • No Wallet Needed</div>
+  </div>
+  <div class="pill">RAILWAY LIVE</div>
+</div>
+
+<div class="trust no-print">
+  EASY • TRANSPARENT • SAFE — 100% Owner-Controlled Vault Settlement
+</div>
+
+<div class="card no-print">
+  <div class="section-lbl">1. Select Card / Coin Type</div>
+  <div class="type-row">
+    <button class="type-btn active" onclick="setType('PIGGY CHANGE CARD', this)">Piggy Change</button>
+    <button class="type-btn" onclick="setType('GOLD VAULT GIFT CARD', this)">Gold Gift Card</button>
+    <button class="type-btn" onclick="setType('ENDZONE GAME PASS', this)">Survivor Pass</button>
+  </div>
+
+  <div class="section-lbl">2. Select Dollar Bunch</div>
+  <div class="grid-5">
+    <button class="amt-btn active" onclick="setAmt(1, this)">$1</button>
+    <button class="amt-btn" onclick="setAmt(5, this)">$5</button>
+    <button class="amt-btn" onclick="setAmt(10, this)">$10</button>
+    <button class="amt-btn" onclick="setAmt(25, this)">$25</button>
+    <button class="amt-btn" onclick="setAmt(50, this)">$50</button>
+  </div>
+
+  <input type="text" id="recipient" placeholder="Recipient Name or Vault ID (Optional)" oninput="updateCard()">
+
+  <button class="pay-btn" id="payBtn" onclick="startLiveCardCheckout()">
+    BUY $1 CARD • APPLE PAY / DEBIT CARD
+  </button>
+</div>
+
+<div class="card">
+  <div class="section-lbl no-print">3. Live 3.5" Printable Gift / Piggy Card Preview</div>
+  <div class="gift-preview" id="printableCard">
+    <div class="gift-top">
+      <span class="gift-badge" id="cardBadge">PIGGY CHANGE CARD</span>
+      <span class="gift-val" id="cardVal">$1.00</span>
+    </div>
+    <div class="gift-meta">
+      <strong>Holder:</strong> <span id="cardHolder">INANNA Vault Member</span><br>
+      <strong>Claim Code:</strong> <span id="claimCode">IN-849-210</span> • <strong>No Wallet App Required</strong><br>
+      <strong>Backing:</strong> Arbitrum 50/20/15/15 Smart Gut + Botti 5 Fuel
+    </div>
+    <div class="qr-box">
+      <svg class="qr-svg" viewBox="0 0 36 36" fill="#000">
+        <rect x="2" y="2" width="10" height="10" fill="none" stroke="#000" stroke-width="2"/>
+        <rect x="5" y="5" width="4" height="4"/>
+        <rect x="24" y="2" width="10" height="10" fill="none" stroke="#000" stroke-width="2"/>
+        <rect x="27" y="5" width="4" height="4"/>
+        <rect x="2" y="24" width="10" height="10" fill="none" stroke="#000" stroke-width="2"/>
+        <rect x="5" y="27" width="4" height="4"/>
+        <rect x="15" y="4" width="3" height="6"/>
+        <rect x="14" y="14" width="8" height="8"/>
+        <rect x="25" y="16" width="8" height="4"/>
+        <rect x="16" y="26" width="6" height="8"/>
+        <rect x="26" y="25" width="8" height="8"/>
+      </svg>
+      <div style="font-size:11px; color:#cbd5e1; line-height:1.35;">
+        Scan or open <strong>piggy-vault-v2</strong> & enter Claim Code to unlock vault shares or enter Endzone Index Survivor.
+      </div>
+    </div>
+  </div>
+
+  <div class="row-btns no-print">
+    <button class="sec-btn" onclick="window.print()">Print 3.5" Card</button>
+    <button class="sec-btn" onclick="emailInvite()">Email Invite Link</button>
+  </div>
+</div>
+
+<div class="card no-print">
+  <div class="section-lbl">Redemption Desk & Live Railway Bridge</div>
+  <div class="desk">
+    <strong>Redemption Desk (cbW-06):</strong> 0xcd668E0f1CA37Ac4A07733b42f01A9433d42f052<br>
+    <strong>Cold Core Floor (cbW-01):</strong> 0x6e219346Cc69584768467a29eA48c88c03B23c43<br>
+    <strong>Checkout Bridge:</strong> https://inanna-bot-production.up.railway.app/onramp-session
+  </div>
+</div>
+
+<nav class="nav">
+  <a href="https://chris55de-tech.github.io/piggy-vault-v2/"><span>🐷</span>Piggy 2</a>
+  <a href="https://chris55de-tech.github.io/piggy-vault-v2/app-hub.html" class="active"><span>🎁</span>Gift $1</a>
+  <a href="https://chris55de-tech.github.io/piggy-vault-v2/endzone-survivor.html"><span>🏈</span>Survivor</a>
+  <a href="https://chris55de-tech.github.io/inanna-platform/lab.html"><span>🧪</span>Lab</a>
+  <a href="https://chris55de-tech.github.io/piggy-vault-v2/store-dashboard.html"><span>🏪</span>Store</a>
+</nav>
+
+<script>
+  let selectedAmt = 1;
+  let selectedType = 'PIGGY CHANGE CARD';
+  const code = 'IN-' + Math.floor(100 + Math.random()*900) + '-' + Math.floor(100 + Math.random()*900);
+  document.getElementById('claimCode').textContent = code;
+
+  function setAmt(amt, el) {
+    selectedAmt = amt;
+    document.querySelectorAll('.amt-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('cardVal').textContent = '$' + amt.toFixed(2);
+    document.getElementById('payBtn').textContent = 'BUY $' + amt + ' CARD • APPLE PAY / DEBIT CARD';
+  }
+
+  function setType(type, el) {
+    selectedType = type;
+    document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('cardBadge').textContent = type;
+  }
+
+  function updateCard() {
+    const val = document.getElementById('recipient').value.trim();
+    document.getElementById('cardHolder').textContent = val || 'INANNA Vault Member';
+  }
+
+  async function startLiveCardCheckout() {
+    const btn = document.getElementById('payBtn');
+    btn.disabled = true;
+    btn.textContent = 'OPENING COINBASE CHECKOUT...';
+    try {
+      const res = await fetch('https://inanna-bot-production.up.railway.app/onramp-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          address: '0xcd668E0f1CA37Ac4A07733b42f01A9433d42f052',
+          amount: Number(selectedAmt)
+        })
+      });
+      const data = await res.json();
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        alert('Checkout notice: ' + (data.error || 'Please try again'));
+        btn.disabled = false;
+        btn.textContent = 'BUY $' + selectedAmt + ' CARD • APPLE PAY / DEBIT CARD';
+      }
+    } catch (e) {
+      alert('Network error connecting to Railway checkout.');
+      btn.disabled = false;
+      btn.textContent = 'BUY $' + selectedAmt + ' CARD • APPLE PAY / DEBIT CARD';
+    }
+  }
+
+  function emailInvite() {
+    const subj = encodeURIComponent('Your $' + selectedAmt + ' INANNA Vault Gift Card (' + code + ')');
+    const link = 'https://chris55de-tech.github.io/piggy-vault-v2/app-hub.html?amt=' + selectedAmt + '&code=' + code;
+    const body = encodeURIComponent('Here is your $' + selectedAmt + ' INANNA Piggy / Vault Gift Card (Claim Code: ' + code + '). No crypto wallet needed—open here: ' + link);
+    window.location.href = 'mailto:?subject=' + subj + '&body=' + body;
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('amt')) {
+    const a = Number(params.get('amt'));
+    if ([1,5,10,25,50].includes(a)) {
+      const btns = document.querySelectorAll('.amt-btn');
+      const idx = [1,5,10,25,50].indexOf(a);
+      setAmt(a, btns[idx]);
+    }
+  }
+</script>
+</body>
+</html>
