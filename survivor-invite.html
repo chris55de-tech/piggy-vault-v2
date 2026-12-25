@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Endzone Survivor Invite</title>
+<style>
+body{margin:0;background:#0a0e17;color:#fff;font-family:-apple-system,sans-serif;text-align:center}
+.wrap{max-width:430px;margin:0 auto;padding:18px}
+img{width:100%;border-radius:16px;border:1px solid #2b3548}
+.tag{display:inline-block;margin:14px 0 6px;padding:5px 12px;border-radius:20px;border:1px solid #f5b014;color:#f5b014;font-size:12px;font-weight:700}
+h1{margin:6px 0;font-size:24px}
+p{color:#9ca3af;font-size:14px;line-height:1.4}
+.code{margin:14px 0;padding:12px;border:1px dashed #3b465e;border-radius:12px;background:#111827}
+.code span{display:block;color:#f5b014;font-size:20px;font-weight:800;margin-top:4px}
+.btn{display:block;width:100%;padding:15px;border:none;border-radius:12px;font-size:16px;font-weight:800;margin-top:10px;cursor:pointer;text-decoration:none;box-sizing:border-box}
+.gold{background:#f5b014;color:#0a0e17}
+.dark{background:#161e2e;color:#9ca3af;border:1px solid #2b3548}
+</style>
+</head>
+<body>
+<div class="wrap">
+<img src="image_78eea06d%202.jpg" alt="Endzone Survivor">
+<div class="tag">WILD CARD SURVIVOR INVITE</div>
+<h1>You're Invited to Endzone Survivor</h1>
+<p>10-Player Vault Pool • Pick one winning team each round. Last survivor standing takes the vault prize.</p>
+<div class="code"><small>ACTIVE POOL PASS</small><span id="pass">SURVIVOR-WC-10</span></div>
+<a class="btn gold" href="endzone-survivor.html">TAP TO ENTER POOL</a>
+<button class="btn dark" onclick="copyInv()">Copy Survivor Invite Link</button>
+</div>
+<script>
+const p=new URLSearchParams(location.search).get('code');
+if(p)document.getElementById('pass').textContent=p;
+function copyInv(){
+const u=location.origin+location.pathname+'?code='+document.getElementById('pass').textContent;
+navigator.clipboard.writeText(u);alert('Invite link copied: '+u);
+}
+</script>
+</body>
+</html>
