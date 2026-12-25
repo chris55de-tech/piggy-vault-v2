@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Endzone Index Survivor</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a0e17;color:#fff;font-family:-apple-system,sans-serif;padding-bottom:78px}
+.wrap{max-width:430px;margin:0 auto;padding:14px}
+.title{text-align:center;font-size:20px;font-weight:900;background:linear-gradient(90deg,#60a5fa,#f5b014);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:4px 0 8px}
+.sub{border:1px solid #f5b014;background:#1a160c;color:#f5b014;border-radius:20px;padding:6px 10px;font-size:11px;font-weight:800;text-align:center}
+.row{display:flex;gap:8px;margin:10px 0}
+.pill{flex:1;background:#111827;border:1px solid #2b3548;color:#93c5fd;border-radius:20px;padding:7px 10px;font-size:11px;font-weight:700;text-align:center;cursor:pointer}
+.pill.gold{color:#f5b014;border-color:#785309}
+.card{background:#111827;border:1px solid #2b3548;border-radius:16px;overflow:hidden;margin-bottom:12px}
+.hud{display:flex;justify-content:space-between;padding:8px 12px;font-size:11px;font-weight:800;background:#0f172a;color:#e5e7eb}
+.hero{width:100%;display:block;max-height:210px;object-fit:cover}
+.matchups{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;background:#0f172a}
+.m-box{background:#161e2e;border:1px solid #2b3548;border-radius:10px;padding:8px}
+.m-lbl{font-size:10px;color:#f5b014;font-weight:800;margin-bottom:6px}
+.t-row{display:flex;gap:4px}
+.t-btn{flex:1;background:#0a0e17;border:1px solid #374151;color:#fff;border-radius:6px;padding:6px 4px;font-size:11px;font-weight:800;cursor:pointer}
+.t-btn.active{background:#f5b014;color:#0a0e17;border-color:#f5b014}
+.sec-title{text-align:center;font-size:12px;font-weight:800;letter-spacing:1px;color:#d1d5db;margin-bottom:8px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.s-box{background:#161e2e;border:1px solid #2b3548;border-radius:12px;padding:10px}
+.s-val{font-size:20px;font-weight:900;color:#f5b014;margin:4px 0}
+.s-val.blue{color:#38bdf8}
+.s-foot{font-size:10px;color:#9ca3af}
+.cta-row{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;padding:14px 10px;border-radius:12px;font-size:13px;font-weight:900;border:none;cursor:pointer;text-align:center;text-decoration:none}
+.green{background:#10b981;color:#052e16}
+.outline{background:#111827;color:#93c5fd;border:1px solid #3b82f6}
+.panel{display:none;background:#111827;border:1px solid #2b3548;border-radius:16px;padding:14px;margin-top:10px}
+.panel.show{display:block}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#080b12;border-top:1px solid #1f2937;display:flex;justify-content:space-around;padding:8px 0}
+.nav a,.nav button{background:none;border:none;color:#9ca3af;font-size:10px;font-weight:800;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.nav .on{color:#38bdf8}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="title">ENDZONE INDEX SURVIVOR</div>
+<div class="sub">★ WILD CARD DIVISION POOL • $25 POOL = 25 MINTED $1 TOKENS • 10 PLAYERS ★</div>
+<div class="row">
+<div class="pill" onclick="toggleRules()">ⓘ RULES &amp; HOW IT WORKS</div>
+<div class="pill gold" onclick="tipBotti()">🤖 BOTTI AI QB (<span id="tips">0</span>) +TIP</div>
+</div>
+<div id="rulesBox" class="panel" style="margin-bottom:10px">
+<strong style="color:#f5b014">How It Works:</strong> Tap any team below to select your Wild Card pick, then tap <strong>ENTER VAULT &amp; PLAY</strong> to lock it in with your $1 token. Pick a winner each round—last survivor standing takes the vault prize!
+</div>
+
+<div id="lobbyView">
+<div class="card">
+<div class="hud"><span>1UP: <span id="score">2,400</span> • 10-PLAYER VAULT</span><span style="color:#f5b014">INSERT $1 TOKEN • PRESS START</span></div>
+<img class="hero" src="image_78eea06d%202.jpg" alt="Endzone Survivor">
+<div class="matchups">
+<div class="m-box">
+<div class="m-lbl">WILD CARD • LIVE</div>
+<div class="t-row">
+<button class="t-btn" onclick="pickTeam('DAL +1.25',this)">DAL +1.25</button>
+<button class="t-btn" onclick="pickTeam('PHI +1.25',this)">PHI +1.25</button>
+</div>
+</div>
+<div class="m-box">
+<div class="m-lbl">DIVISIONAL • SUN</div>
+<div class="t-row">
+<button class="t-btn" onclick="pickTeam('KC +1.25',this)">KC +1.25</button>
+<button class="t-btn" onclick="pickTeam('SF +1.15',this)">SF +1.15</button>
+</div>
+</div>
+</div>
+</div>
+
+<div class="card" style="padding:12px">
+<div class="sec-title">CRYPTO INDEX &amp; VAULT POOL</div>
+<div class="stats">
+<div class="s-box">
+<div style="font-size:10px;color:#9ca3af">$VAULT INDEX</div>
+<div class="s-val">+18.4%</div>
+<div class="s-foot">86% PRIZE • 12% PERF • 2% MGMT</div>
+</div>
+<div class="s-box">
+<div style="font-size:10px;color:#9ca3af">VAULT SHARE</div>
+<div class="s-val blue">+14.8%</div>
+<div class="s-foot">SHARE: $1.24 (+8.3%) • LIVE BASE</div>
+</div>
+</div>
+<div class="cta-row">
+<button class="btn green" onclick="lockPlay()">ENTER VAULT &amp; PLAY &gt;&gt;</button>
+<button class="btn outline" onclick="inviteEmail()">✉ INVITE EMAIL</button>
+</div>
+</div>
+</div>
+
+<div id="picksView" class="panel">
+<h3 style="margin-top:0;color:#f5b014">MY LOCKED SURVIVOR PICKS</h3>
+<p id="pickStatus" style="color:#d1d5db;font-size:14px">No pick locked yet. Go to Lobby, tap a team, and hit ENTER VAULT &amp; PLAY.</p>
+<button class="btn green" style="width:100%;margin-top:8px" onclick="showTab('lobby')">BACK TO LOBBY</button>
+</div>
+
+<div id="keyView" class="panel">
+<h3 style="margin-top:0;color:#38bdf8">VAULT KEY &amp; PASS STATUS</h3>
+<p style="font-size:14px;color:#d1d5db">Active Pool Pass: <strong style="color:#f5b014">SURVIVOR-WC-10</strong><br>Token Allocation: <strong>$1.00 Minted Entry</strong><br>Vault Backing: <strong>Live Base Share ($1.24)</strong></p>
+<button class="btn outline" style="width:100%;margin-top:8px" onclick="showTab('lobby')">BACK TO LOBBY</button>
+</div>
+</div>
+
+<div class="nav">
+<button id="navLobby" class="on" onclick="showTab('lobby')"><span>🏟️</span>LOBBY</button>
+<button id="navPicks" onclick="showTab('picks')"><span>🏈</span>MY PICKS</button>
+<button id="navKey" onclick="showTab('key')"><span>🔑</span>VAULT KEY</button>
+<a href="app-hub.html"><span>🏪</span>STORE</a>
+<a href="index.html"><span>🐷</span>PIGGY</a>
+</div>
+
+<script>
+let selected='',locked=localStorage.getItem('ez_pick')||'',tips=0;
+if(locked)updatePickUI();
+function toggleRules(){document.getElementById('rulesBox').classList.toggle('show')}
+function tipBotti(){tips++;document.getElementById('tips').textContent=tips;alert('Botti AI QB tipped! Hint: Home favorites have won 68% of Wild Card matchups.')}
+function pickTeam(team,el){
+selected=team;
+document.querySelectorAll('.t-btn').forEach(b=>b.classList.remove('active'));
+el.classList.add('active');
+}
+function lockPlay(){
+if(!selected){alert('Tap a team first (DAL, PHI, KC, or SF) to select your Survivor pick!');return}
+locked=selected;
+localStorage.setItem('ez_pick',locked);
+updatePickUI();
+alert('Locked in: '+locked+'! Your $1 Vault Token is active.');
+showTab('picks');
+}
+function updatePickUI(){
+document.getElementById('pickStatus').innerHTML='<strong>Round 1 Active Pick:</strong> <span style="color:#10b981;font-size:18px">'+locked+'</span><br><small style="color:#9ca3af">Status: Verified in 10-Player Vault Pool</small>';
+}
+function inviteEmail(){
+const link='https://chris55de-tech.github.io/piggy-vault-v2/survivor-invite.html?code=SURVIVOR-WC-10';
+const subj=encodeURIComponent('Join my Endzone Survivor Pool!');
+const body=encodeURIComponent('Tap here to claim your spot in our 10-player Wild Card Survivor vault pool: '+link);
+location.href='mailto:?subject='+subj+'&body='+body;
+}
+function showTab(t){
+document.getElementById('lobbyView').style.display=t==='lobby'?'block':'none';
+document.getElementById('picksView').classList.toggle('show',t==='picks');
+document.getElementById('keyView').classList.toggle('show',t==='key');
+document.getElementById('navLobby').classList.toggle('on',t==='lobby');
+document.getElementById('navPicks').classList.toggle('on',t==='picks');
+document.getElementById('navKey').classList.toggle('on',t==='key');
+}
+</script>
+</body>
+</html>
