@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PIGGY 2 • INANNA AI Incubation Vault</title>
+<style>
+  :root {
+    --bg: #0a0b0f;
+    --panel: #13161f;
+    --panel-2: #1a1e2b;
+    --border: #2b3144;
+    --gold: #f59e0b;
+    --gold-bright: #fbbf24;
+    --green: #10b981;
+    --cyan: #38bdf8;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 12px 12px 76px;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; }
+  .door-card {
+    position: relative;
+    border: 1.5px solid var(--gold);
+    border-radius: 18px;
+    overflow: hidden;
+    background: #0d0f14;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.65);
+  }
+  .door-card img {
+    width: 100%;
+    display: block;
+    max-height: 460px;
+    object-fit: cover;
+  }
+  .door-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(10,11,15,0.88);
+    border: 1px solid var(--gold);
+    color: var(--gold-bright);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 6px 11px;
+    border-radius: 999px;
+    letter-spacing: 0.5px;
+  }
+  .door-caption {
+    padding: 14px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(13,15,20,0.92), #0d0f14);
+    border-top: 1px solid rgba(245,158,11,0.3);
+  }
+  .door-caption h2 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    color: var(--gold-bright);
+    letter-spacing: 0.4px;
+  }
+  .door-caption p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    margin-top: 12px;
+  }
+  .label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+  }
+  input[type="text"], input[type="password"] {
+    width: 100%;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px;
+    border-radius: 11px;
+    font-size: 15px;
+    margin-bottom: 10px;
+    outline: none;
+  }
+  input:focus { border-color: var(--gold); }
+  .btn-gold {
+    width: 100%;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #0a0b0f;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(245,158,11,0.35);
+  }
+  .btn-green {
+    width: 100%;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #051b11;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  .btn-dark {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    flex: 1;
+    min-width: 54px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 6px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 13px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .pill.active {
+    border-color: var(--gold);
+    background: rgba(245,158,11,0.18);
+    color: var(--gold-bright);
+  }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .stat-box {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+  }
+  .stat-box .k { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+  .stat-box .v { font-size: 16px; font-weight: 900; color: var(--gold-bright); margin-top: 2px; }
+  .addr-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0d0f14;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-family: monospace;
+    font-size: 11px;
+    color: var(--cyan);
+    margin-top: 10px;
+  }
+  .gut-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .gut-row:last-child { border-bottom: none; }
+  .hidden { display: none !important; }
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(10,11,15,0.96);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 6px 14px;
+    z-index: 99;
+  }
+  .bottom-nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+  }
+  .bottom-nav a.active { color: var(--gold-bright); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- CLOSED DOOR VIEW -->
+  <div id="closedView">
+    <div class="door-card" id="closedDoorBox" role="button" tabindex="0">
+      <img src="image_7448485.jpg" alt="Piggy 2 Closed Vault Door">
+      <div class="door-badge" id="doorBadge">LOCKED • TAP DOOR</div>
+      <div class="door-caption">
+        <h2>OLD-SCHOOL BANK • MODERN AI GUT</h2>
+        <p>Zero wallet app or seed phrase • 100% owner-controlled WebCrypto vault</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">Vault Name &amp; Passkey (Optional — Tap Door or Button Below)</div>
+      <input type="text" id="vaultNameInput" value="INANNA Vault #1" placeholder="Enter Vault Name">
+      <input type="password" id="vaultPassInput" placeholder="Enter Passkey (or leave blank for instant preview)">
+      <button type="button" class="btn-gold" id="openVaultBtn">OPEN INCUBATION CHAMBER &gt;&gt;</button>
+    </div>
+  </div>
+
+  <!-- OPEN CHAMBER VIEW -->
+  <div id="openView" class="hidden">
+    <div class="door-card" id="openDoorBox">
+      <img src="image_c4821b24.jpg" alt="Piggy 2 Open 4-Chamber Incubation Vault">
+      <div class="door-badge" style="border-color:#10b981;color:#34d399;">CHAMBER OPEN • TAP TO LOCK</div>
+      <div class="door-caption">
+        <h2 id="activeVaultTitle">INANNA VAULT #1 • INCUBATION ACTIVE</h2>
+        <p>50/20/15/15 Arbitrum Smart Gut • Principal Floor Protected</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="k">Vault Balance</div>
+          <div class="v" id="statDeposited">$25.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="k">Time-Lock Term</div>
+          <div class="v" id="statLock">30 DAYS</div>
+        </div>
+        <div class="stat-box">
+          <div class="k">25% Borrow Line</div>
+          <div class="v" id="availCredit">$6.25</div>
+        </div>
+        <div class="stat-box">
+          <div class="k">AI Gut Mode</div>
+          <div class="v" id="gutLabel">50/20/15/15</div>
+        </div>
+      </div>
+
+      <div class="addr-bar">
+        <span id="vaultAddrShort">0xcd668E0f1CA37Ac4A07733b42f01A9433d42f052</span>
+        <button type="button" class="btn-dark" id="copyAddrBtn" style="padding:5px 8px;font-size:10px;">COPY</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">1. Select Time-Lock Duration</div>
+      <div class="row" id="lockRow">
+        <div class="pill active" data-lock="30 DAYS">30D</div>
+        <div class="pill" data-lock="60 DAYS">60D</div>
+        <div class="pill" data-lock="90 DAYS">90D</div>
+      </div>
+
+      <div class="label" style="margin-top:12px;">2. Select Deposit Bunch ($1 – $50)</div>
+      <div class="row" id="amtRow">
+        <div class="pill" data-amt="1">$1</div>
+        <div class="pill" data-amt="5">$5</div>
+        <div class="pill" data-amt="10">$10</div>
+        <div class="pill active" data-amt="25">$25</div>
+        <div class="pill" data-amt="50">$50</div>
+      </div>
+
+      <button type="button" class="btn-green" id="checkoutBtn">BUY $<span id="cartAmt">25</span> WITH APPLE PAY / DEBIT CARD &gt;&gt;</button>
+      <div id="checkoutStatus" style="font-size:11px;color:#9ca3af;text-align:center;margin-top:6px;">Routes directly to Base USDC • $0 Coinbase Fee</div>
+    </div>
+
+    <div class="card">
+      <div class="label">Arbitrum 50/20/15/15 Smart Gut Allocation</div>
+      <div class="gut-row"><span>Core Floor (WETH + WBTC + tBTC)</span><strong style="color:#fbbf24;">50%</strong></div>
+      <div class="gut-row"><span>Arbitrum Dip Builder (ARB + LINK + CRV)</span><strong style="color:#38bdf8;">20%</strong></div>
+      <div class="gut-row"><span>Crash Shield Reserve (USDC)</span><strong style="color:#34d399;">15%</strong></div>
+      <div class="gut-row"><span>BOTTI AI Operational &amp; Compounding</span><strong style="color:#f472b6;">15%</strong></div>
+
+      <div class="row" style="margin-top:12px;">
+        <a href="https://chris55de-tech.github.io/piggy-vault-v2/endzone-survivor.html" class="btn-dark" style="flex:1;text-align:center;text-decoration:none;">PLAY ENDZONE SURVIVOR</a>
+        <a href="https://chris55de-tech.github.io/piggy-vault-v2/app-hub.html" class="btn-dark" style="flex:1;text-align:center;text-decoration:none;">3.5&quot; GIFT CARD</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<nav class="bottom-nav">
+  <a href="https://chris55de-tech.github.io/piggy-vault-v2/" class="active">PIGGY 2</a>
+  <a href="https://chris55de-tech.github.io/piggy-vault-v2/endzone-survivor.html">SURVIVOR</a>
+  <a href="https://chris55de-tech.github.io/piggy-vault-v2/app-hub.html">GIFT $1</a>
+  <a href="https://chris55de-tech.github.io/inanna-platform/">STORE</a>
+</nav>
+
+<script>
+(function() {
+  const DEFAULT_WALLET = '0xcd668E0f1CA37Ac4A07733b42f01A9433d42f052';
+  const ONRAMP_API = 'https://' + 'inanna-bot-production.up.railway.app/onramp-session';
+
+  const state = {
+    cart: 25,
+    lock: '30 DAYS',
+    address: DEFAULT_WALLET
+  };
+
+  function openVaultDoor() {
+    const name = (document.getElementById('vaultNameInput').value || 'INANNA VAULT #1').trim();
+    document.getElementById('activeVaultTitle').textContent = name.toUpperCase() + ' • INCUBATION ACTIVE';
+    document.getElementById('closedView').classList.add('hidden');
+    document.getElementById('openView').classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function closeVaultDoor() {
+    document.getElementById('openView').classList.add('hidden');
+    document.getElementById('closedView').classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.getElementById('closedDoorBox').addEventListener('click', openVaultDoor);
+  document.getElementById('openVaultBtn').addEventListener('click', openVaultDoor);
+  document.getElementById('openDoorBox').addEventListener('click', closeVaultDoor);
+
+  document.querySelectorAll('#lockRow .pill').forEach(function(el) {
+    el.addEventListener('click', function() {
+      document.querySelectorAll('#lockRow .pill').forEach(function(p) { p.classList.remove('active'); });
+      el.classList.add('active');
+      state.lock = el.getAttribute('data-lock');
+      document.getElementById('statLock').textContent = state.lock;
+    });
+  });
+
+  document.querySelectorAll('#amtRow .pill').forEach(function(el) {
+    el.addEventListener('click', function() {
+      document.querySelectorAll('#amtRow .pill').forEach(function(p) { p.classList.remove('active'); });
+      el.classList.add('active');
+      state.cart = Number(el.getAttribute('data-amt') || 25);
+      document.getElementById('cartAmt').textContent = state.cart;
+      document.getElementById('statDeposited').textContent = '$' + state.cart.toFixed(2);
+      document.getElementById('availCredit').textContent = '$' + (state.cart * 0.25).toFixed(2);
+    });
+  });
+
+  document.getElementById('copyAddrBtn').addEventListener('click', function() {
+    if (navigator.clipboard) navigator.clipboard.writeText(state.address);
+    this.textContent = 'COPIED';
+    const btn = this;
+    setTimeout(function() { btn.textContent = 'COPY'; }, 1500);
+  });
+
+  document.getElementById('checkoutBtn').addEventListener('click', async function() {
+    const status = document.getElementById('checkoutStatus');
+    status.textContent = 'Opening Apple Pay / Debit Card checkout...';
+    try {
+      const res = await fetch(ONRAMP_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ address: state.address, amount: state.cart })
+      });
+      const data = await res.json();
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        status.textContent = 'Checkout notice: ' + (data.error || 'Try again');
+      }
+    } catch (err) {
+      status.textContent = 'Network error connecting to Railway Onramp';
+    }
+  });
+})();
+</script>
+</body>
+</html>
