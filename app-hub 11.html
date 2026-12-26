@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Piggy Vault Checkout & Gift Pass</title>
+<style>
+body{margin:0;background:#0a0e17;color:#fff;font-family:-apple-system,sans-serif}
+.wrap{max-width:430px;margin:0 auto;padding:18px}
+.top{display:flex;justify-content:space-between;align-items:center;background:#111827;border:1px solid #1f2937;border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.top small{color:#9ca3af;font-size:11px;font-weight:700}
+.top b{color:#10b981;font-size:18px}
+.row{display:flex;gap:8px;margin-bottom:14px}
+.pill{flex:1;padding:11px;border-radius:999px;font-size:12px;font-weight:800;text-align:center;text-decoration:none;border:1px solid #2b3548;background:#161e2e;color:#fff}
+.pill.gold{background:#f5b014;color:#0a0e17;border:none}
+.card{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:16px;text-align:center}
+.title{color:#f5b014;font-size:12px;font-weight:800;letter-spacing:.6px;margin-bottom:10px}
+.codebox{border:1px dashed #4b5563;border-radius:12px;padding:12px;background:#0f172a;margin-bottom:14px}
+.codebox small{display:block;color:#9ca3af;font-size:10px;letter-spacing:.8px}
+.codebox span{display:block;color:#f5b014;font-size:22px;font-weight:900;margin-top:4px;letter-spacing:1px}
+.amts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}
+.amt{background:#161e2e;border:1px solid #2b3548;border-radius:10px;padding:10px 4px;color:#fff;font-weight:800;font-size:13px;cursor:pointer}
+.amt.active{background:#f5b014;color:#0a0e17;border-color:#f5b014}
+.amt small{display:block;font-size:8px;font-weight:900;margin-top:2px}
+.btn{display:block;width:100%;padding:15px;border:none;border-radius:999px;font-size:14px;font-weight:900;margin-top:10px;cursor:pointer;text-decoration:none;box-sizing:border-box}
+.green{background:#10b981;color:#052e16}
+.dark{background:#161e2e;color:#e5e7eb;border:1px solid #2b3548}
+.qr{display:none;margin-top:12px;padding:12px;background:#0f172a;border-radius:12px;border:1px solid #2b3548}
+.qr img{width:150px;height:150px;border-radius:8px;background:#fff;padding:6px}
+.addr{font-size:11px;color:#9ca3af;word-break:break-all;margin:8px 0}
+.foot{margin-top:14px;text-align:center}
+.foot a{color:#9ca3af;font-size:12px;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><small>CARD DEPOSIT / BAL ($1 BAR)</small><b id="balDisp">$10.00</b></div>
+<div class="row">
+<a class="pill" href="index.html?action=cashout">CASH OUT</a>
+<a class="pill gold" href="index.html">GO TO VAULT</a>
+</div>
+<div class="card">
+<div class="title" id="modeTitle">SEND GIFT &mdash; PURCHASE &amp; SAVE PASS</div>
+<div class="codebox"><small>ACTIVATED VAULT / GIFT CODE</small><span id="gcode">IN-888-698</span></div>
+<div class="amts">
+<button class="amt" onclick="setAmt(1,this)">$1</button>
+<button class="amt" onclick="setAmt(5,this)">$5</button>
+<button class="amt active" onclick="setAmt(10,this)">$10<small>POPULAR</small></button>
+<button class="amt" onclick="setAmt(25,this)">$25<small>VAULT+</small></button>
+<button class="amt" onclick="setAmt(50,this)">$50</button>
+</div>
+<button class="btn green" id="payBtn" onclick="startPay()">CARD PAY $10 (APPLE PAY / DEBIT)</button>
+<button class="btn dark" onclick="copyLink()">COPY &amp; SAVE GIFT / VAULT LINK</button>
+<button class="btn dark" onclick="toggleQR()">DIRECT USDC DEPOSIT QR</button>
+<div class="qr" id="qrBox">
+<img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=0xc37255763d55818e8ce6af9c0563e707b3d6bb88" alt="USDC QR">
+<div class="addr">0xc37255763d55818e8ce6af9c0563e707b3d6bb88</div>
+<button class="btn dark" style="padding:10px;font-size:12px" onclick="navigator.clipboard.writeText('0xc37255763d55818e8ce6af9c0563e707b3d6bb88');alert('Store USDC address copied!')">COPY ADDRESS (BASE / OP)</button>
+</div>
+</div>
+<div class="foot">
+<a href="concept.html">&larr; Back to Concept &amp; Q&amp;A</a> &nbsp;&bull;&nbsp;
+<a href="endzone-survivor.html">Play Endzone Survivor &rarr;</a>
+</div>
+</div>
+<script>
+const DEST="0xc37255763d55818e8ce6af9c0563e707b3d6bb88";
+let amt=10;
+const params=new URLSearchParams(location.search);
+if(params.get("mode")==="self"){
+  document.getElementById("modeTitle").textContent="START MY OWN 355-DAY VAULT";
+}
+const code="IN-"+Math.floor(100+Math.random()*900)+"-"+Math.floor(100+Math.random()*900);
+document.getElementById("gcode").textContent=code;
+
+function setAmt(v,el){
+  amt=v;
+  document.querySelectorAll(".amt").forEach(b=>b.classList.remove("active"));
+  el.classList.add("active");
+  document.getElementById("balDisp").textContent="$"+v.toFixed(2);
+  document.getElementById("payBtn").textContent="CARD PAY $"+v+" (APPLE PAY / DEBIT)";
+}
+function getGiftUrl(){
+  const sig=btoa(code+":"+amt).replace(/=/g,"");
+  return location.origin+location.pathname.replace("app-hub.html","index.html")+"?claim="+code+"&amt="+amt+"&sig="+sig;
+}
+function copyLink(){
+  const u=getGiftUrl();
+  navigator.clipboard.writeText(u);
+  alert("Saved & copied cross-device Vault/Gift link:\n"+u);
+}
+function toggleQR(){
+  const q=document.getElementById("qrBox");
+  q.style.display=q.style.display==="block"?"none":"block";
+}
+async function startPay(){
+  const btn=document.getElementById("payBtn");
+  btn.textContent="OPENING SECURE CHECKOUT...";
+  try{
+    fetch("https://inanna-bot-production.up.railway.app/register-claim",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({code,amount:amt,destination:DEST})
+    }).catch(()=>{});
+    const r=await fetch("https://inanna-bot-production.up.railway.app/onramp-session",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({address:DEST,amount:amt,asset:"USDC",network:"base",defaultPaymentMethod:"CARD"})
+    });
+    const d=await r.json();
+    if(d.url){location.href=d.url;return;}
+  }catch(e){}
+  toggleQR();
+  btn.textContent="CARD PAY $"+amt+" (APPLE PAY / DEBIT)";
+}
+</script>
+</body>
+</html>
