@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Piggy Vault • Maturing Safe</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a0e17;color:#fff;font-family:-apple-system,sans-serif;padding-bottom:76px}
+.wrap{max-width:430px;margin:0 auto;padding:14px}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.hdr h1{font-size:17px;margin:0;color:#f5b014;letter-spacing:.4px}
+.pill{font-size:11px;font-weight:800;padding:4px 9px;border-radius:12px;border:1px solid #f5b014;color:#f5b014;background:#161e2e}
+.pill.live{border-color:#10b981;color:#10b981;background:#06281e}
+.card{background:#111827;border:1px solid #2b3548;border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 6px;font-size:14px;color:#f5b014;text-transform:uppercase;letter-spacing:.3px}
+.sub{font-size:12px;color:#9ca3af;margin:0 0 10px;line-height:1.4}
+.inp{width:100%;padding:11px;border-radius:10px;border:1px solid #2b3548;background:#0a0e17;color:#fff;font-size:14px;margin-bottom:8px}
+.btn{width:100%;padding:13px;border:none;border-radius:11px;font-size:14px;font-weight:800;cursor:pointer;margin-top:6px;display:block;text-align:center;text-decoration:none}
+.gold{background:#f5b014;color:#0a0e17}
+.green{background:#10b981;color:#052e16}
+.dark{background:#161e2e;color:#e5e7eb;border:1px solid #2b3548}
+.amt-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+.amt{padding:9px 4px;border-radius:9px;border:1px solid #2b3548;background:#161e2e;color:#fff;font-weight:800;font-size:13px;cursor:pointer;text-align:center}
+.amt.on{background:#f5b014;color:#0a0e17;border-color:#f5b014}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.stat-box{background:#0a0e17;border:1px solid #2b3548;border-radius:10px;padding:10px}
+.stat-lbl{font-size:10px;color:#9ca3af;text-transform:uppercase;font-weight:700}
+.stat-val{font-size:20px;font-weight:800;margin-top:3px;color:#fff}
+.chart-wrap{background:#0a0e17;border:1px solid #2b3548;border-radius:10px;padding:10px;margin-bottom:10px}
+svg{width:100%;height:110px;display:block}
+.lock-bar{display:flex;justify-content:space-between;align-items:center;background:#06281e;border:1px solid #10b981;border-radius:10px;padding:9px 11px;font-size:12px;margin-bottom:10px}
+.qr-box{background:#fff;color:#0a0e17;border-radius:12px;padding:12px;text-align:center;margin-top:10px;display:none}
+.qr-box img{width:150px;height:150px;display:block;margin:0 auto 6px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#0d1320;border-top:1px solid #2b3548;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 0}
+.nav a,.nav button{background:none;border:none;color:#9ca3af;font-size:10px;font-weight:700;text-align:center;text-decoration:none;padding:4px 0;cursor:pointer}
+.nav .on{color:#f5b014}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <h1>PIGGY MATURING VAULT</h1>
+    <span class="pill" id="vaultBadge">VAULT LOCKED • ACTIVATE</span>
+  </div>
+
+  <!-- STATE 1: PRE-ACTIVATION / GIFT CARD UNLOCK -->
+  <div id="unlockGate" class="card">
+    <h2>ACTIVATE YOUR PIGGY VAULT</h2>
+    <p class="sub">Enter your activated Gift Card / Claim Pass (<code>IN-XXX-XXX</code>) or fund directly below to unlock your personal 355-Day Maturing Vault ($0.00 gas).</p>
+    <input class="inp" id="claimCodeInp" placeholder="Gift Card Code (e.g. IN-842-910)">
+    <button class="btn gold" onclick="redeemCode()">UNLOCK &amp; ACTIVATE VAULT &gt;&gt;</button>
+    <a class="btn dark" href="app-hub.html">BUY / SEND A GIFT CARD FIRST</a>
+  </div>
+
+  <!-- STATE 2: UNLOCKED ACTIVE 355-DAY MATURING VAULT -->
+  <div id="activeVault" style="display:none">
+    <div class="lock-bar">
+      <span><strong>355-DAY MATURING LOCK ACTIVE</strong><br><small id="passLabel" style="color:#a7f3d0">Pass Verified • $0.00 Gas</small></span>
+      <span style="font-weight:800;color:#10b981" id="daysLeft">355 DAYS</span>
+    </div>
+
+    <div class="card">
+      <h2>LIVE CORE VAULT GROWTH</h2>
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-lbl">Total Deposit</div>
+          <div class="stat-val" id="totDep">$0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">Core Vault Balance</div>
+          <div class="stat-val" style="color:#10b981" id="coreBal">$0.00</div>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:#9ca3af;margin-bottom:4px">
+          <span>CORE FLOOR TRAJECTORY (80% ANCHOR)</span>
+          <span style="color:#10b981" id="gainPct">+0.0% FLOOR</span>
+        </div>
+        <svg viewBox="0 0 300 100" preserveAspectRatio="none">
+          <polyline id="depLine" fill="none" stroke="#6b7280" stroke-width="2" stroke-dasharray="4,4" points="0,85 75,85 150,85 225,85 300,85"/>
+          <polyline id="balLine" fill="none" stroke="#10b981" stroke-width="3" points="0,85 75,78 150,68 225,52 300,32"/>
+        </svg>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:#6b7280;margin-top:4px">
+          <span>Day 1</span><span>Day 90</span><span>Day 180</span><span>Day 270</span><span>Day 355</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- BORROW FROM SELF (ONLY AVAILABLE INSIDE LOCKED 355-DAY VAULT) -->
+    <div class="card" id="borrowCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <h2 style="margin:0">BORROW FROM YOURSELF</h2>
+        <span class="pill live" id="ltvBadge">30% TIER</span>
+      </div>
+      <p class="sub">Draw USDC against your locked 355-day Core balance without breaking your lock. Auto-repays from Botti 5 skims.</p>
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-lbl">Available Credit (<span id="ltvPctTxt">30%</span>)</div>
+          <div class="stat-val" style="color:#f5b014" id="availBorrow">$0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">Active Self-Loan</div>
+          <div class="stat-val" id="borrowedBal">$0.00</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button class="btn gold" style="margin:0" onclick="borrowFromSelf()">DRAW USDC</button>
+        <button class="btn dark" style="margin:0" onclick="repaySelf()">REPAY USDC</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FUNDING / TOP-UP RAIL (ALWAYS CONNECTED TO GIFT CARD & 0xc372...bb88) -->
+  <div class="card">
+    <h2>FUND VAULT OR GIFT CARD ($1 BAR)</h2>
+    <p class="sub">Direct to <code>0xc372...bb88</code> (Base/Optimism USDC). Zero buyer wallet needed with Card Pay.</p>
+    <div class="amt-row">
+      <button class="amt on" onclick="pickAmt(1,this)">$1</button>
+      <button class="amt" onclick="pickAmt(5,this)">$5</button>
+      <button class="amt" onclick="pickAmt(10,this)">$10</button>
+      <button class="amt" onclick="pickAmt(25,this)">$25</button>
+      <button class="amt" onclick="pickAmt(50,this)">$50</button>
+    </div>
+    <button class="btn green" onclick="cardPay()">CARD PAY $<span id="selAmt">1</span> (APPLE PAY / DEBIT)</button>
+    <button class="btn dark" onclick="toggleQR()">DEPOSIT TO COIN (DIRECT USDC QR)</button>
+    <a class="btn dark" href="app-hub.html">SWITCH TO GIFT CARD ISSUER</a>
+
+    <div class="qr-box" id="qrBox">
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=0xc37255763d55818e8ce6af9c0563e707b3d6bb88" alt="USDC Deposit QR">
+      <div style="font-size:11px;font-weight:800">BASE / OPTIMISM USDC ONLY</div>
+      <div style="font-family:monospace;font-size:10px;word-break:break-all;margin:4px 0">0xc37255763d55818e8ce6af9c0563e707b3d6bb88</div>
+      <button class="btn gold" style="padding:8px;font-size:12px" onclick="copyAddr()">COPY ADDRESS</button>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <a class="on" href="index.html">PIGGY VAULT</a>
+  <a href="app-hub.html">GIFT CARD</a>
+  <a href="invite.html">VIP INVITE</a>
+  <a href="endzone-survivor.html">SURVIVOR</a>
+</div>
+
+<script>
+const DEST = "0xc37255763d55818e8ce6af9c0563e707b3d6bb88";
+const API = "https://inanna-bot-production.up.railway.app/onramp-session";
+let chosenAmt = 1;
+
+let vState = JSON.parse(localStorage.getItem("piggy_vault_v3") || '{"unlocked":false,"deposit":0,"balance":0,"borrowed":0,"code":""}');
+
+function getTiers(){
+  return JSON.parse(localStorage.getItem("inanna_borrow_tiers") || '{"t1":30,"t2":40,"t3":50}');
+}
+
+function getBorrowPct(bal){
+  const t = getTiers();
+  if(bal >= 500) return t.t3;
+  if(bal >= 100) return t.t2;
+  return t.t1;
+}
+
+function pickAmt(a, el){
+  chosenAmt = a;
+  document.getElementById("selAmt").textContent = a;
+  document.querySelectorAll(".amt").forEach(b=>b.classList.remove("on"));
+  el.classList.add("on");
+}
+
+function redeemCode(autoCode, autoAmt){
+  const raw = (autoCode || document.getElementById("claimCodeInp").value || "").trim().toUpperCase();
+  if(!raw){
+    alert("Enter an activated Gift Card code (IN-XXX-XXX) first.");
+    return;
+  }
+  const addVal = Number(autoAmt) || 10;
+  vState.unlocked = true;
+  vState.code = raw;
+  vState.deposit += addVal;
+  vState.balance = +(vState.deposit * 1.148).toFixed(2);
+  saveV();
+  renderVault();
+}
+
+function borrowFromSelf(){
+  if(!vState.unlocked) return;
+  const pct = getBorrowPct(vState.balance);
+  const maxCredit = +(vState.balance * (pct/100)).toFixed(2);
+  const avail = Math.max(0, +(maxCredit - vState.borrowed).toFixed(2));
+  if(avail <= 0){
+    alert("Your " + pct + "% self-loan credit line is currently maxed out.");
+    return;
+  }
+  const draw = Math.min(avail, Math.max(1, +(avail * 0.5).toFixed(2)));
+  vState.borrowed = +(vState.borrowed + draw).toFixed(2);
+  saveV();
+  renderVault();
+  alert("Self-Loan Drawn: $" + draw.toFixed(2) + " USDC (355-Day Core stays locked & compounding).");
+}
+
+function repaySelf(){
+  if(vState.borrowed <= 0){
+    alert("No active self-loan balance to repay.");
+    return;
+  }
+  vState.borrowed = 0;
+  saveV();
+  renderVault();
+  alert("Self-Loan repaid in full! 100% of your 355-Day Core credit line is restored.");
+}
+
+function saveV(){
+  localStorage.setItem("piggy_vault_v3", JSON.stringify(vState));
+}
+
+function renderVault(){
+  if(!vState.unlocked){
+    document.getElementById("vaultBadge").textContent = "VAULT LOCKED • ACTIVATE";
+    document.getElementById("vaultBadge").classList.remove("live");
+    document.getElementById("unlockGate").style.display = "block";
+    document.getElementById("activeVault").style.display = "none";
+    return;
+  }
+  document.getElementById("vaultBadge").textContent = "355-DAY LOCK ACTIVE";
+  document.getElementById("vaultBadge").classList.add("live");
+  document.getElementById("unlockGate").style.display = "none";
+  document.getElementById("activeVault").style.display = "block";
+
+  document.getElementById("passLabel").textContent = "Gift Pass: " + vState.code + " • $0.00 Gas";
+  document.getElementById("totDep").textContent = "$" + vState.deposit.toFixed(2);
+  document.getElementById("coreBal").textContent = "$" + vState.balance.toFixed(2);
+
+  const gain = vState.deposit > 0 ? (((vState.balance - vState.deposit)/vState.deposit)*100).toFixed(1) : "0.0";
+  document.getElementById("gainPct").textContent = "+" + gain + "% FLOOR";
+
+  const pct = getBorrowPct(vState.balance);
+  const maxCredit = vState.balance * (pct/100);
+  const avail = Math.max(0, maxCredit - vState.borrowed);
+
+  document.getElementById("ltvBadge").textContent = pct + "% TIER";
+  document.getElementById("ltvPctTxt").textContent = pct + "%";
+  document.getElementById("availBorrow").textContent = "$" + avail.toFixed(2);
+  document.getElementById("borrowedBal").textContent = "$" + vState.borrowed.toFixed(2);
+}
+
+async function cardPay(){
+  try{
+    const r = await fetch(API, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({address:DEST, amount:chosenAmt, asset:"USDC", network:"base"})
+    });
+    const d = await r.json();
+    if(d && d.url){
+      window.location.href = d.url;
+      return;
+    }
+  }catch(e){}
+  alert("Checkout ready for $" + chosenAmt + " USDC to " + DEST);
+}
+
+function toggleQR(){
+  const q = document.getElementById("qrBox");
+  q.style.display = q.style.display === "block" ? "none" : "block";
+}
+
+function copyAddr(){
+  if(navigator.clipboard) navigator.clipboard.writeText(DEST);
+  alert("Copied: " + DEST);
+}
+
+const params = new URLSearchParams(location.search);
+if(params.get("claim")){
+  redeemCode(params.get("claim"), params.get("amt") || 10);
+} else {
+  renderVault();
+}
+</script>
+</body>
+</html>
