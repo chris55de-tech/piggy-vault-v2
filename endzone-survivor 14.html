@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Endzone Index Survivor | $25 Vault Pool</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #0a0e17; color: #f8fafc; padding: 14px 14px 86px; }
+  .wrap { max-width: 480px; margin: 0 auto; }
+  .hero { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid #1e293b; margin-bottom: 12px; }
+  .hero img { width: 100%; height: 155px; object-fit: cover; display: block; }
+  .hero-ov { position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,14,23,0.95) 12%, rgba(10,14,23,0.2) 70%); display: flex; flex-direction: column; justify-content: flex-end; padding: 12px; }
+  .badges { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .badge { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; letter-spacing: 0.4px; }
+  .b-gold { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.5); }
+  .b-green { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.5); }
+  h1 { font-size: 18px; font-weight: 900; letter-spacing: 0.4px; }
+  .pool-bar { background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .pool-lbl { font-size: 12px; font-weight: 800; color: #94a3b8; letter-spacing: 0.5px; }
+  .pool-val { font-size: 20px; font-weight: 900; color: #fbbf24; }
+  .seasons { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+  .seasons::-webkit-scrollbar { display: none; }
+  .s-pill { white-space: nowrap; background: #111827; border: 1px solid #1e293b; color: #94a3b8; font-size: 11px; font-weight: 700; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+  .s-pill.active { background: rgba(245,158,11,0.16); border-color: #f59e0b; color: #fbbf24; }
+  .card { background: #111827; border: 1px solid #1e293b; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .sec-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .sec-t { font-size: 13px; font-weight: 800; color: #fbbf24; letter-spacing: 0.3px; }
+  .sub { font-size: 11px; color: #94a3b8; margin-bottom: 10px; line-height: 1.4; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .p-btn { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 9px 10px; text-align: left; color: #f8fafc; cursor: pointer; transition: 0.15s; }
+  .p-btn.sel { background: rgba(16,185,129,0.16); border-color: #10b981; }
+  .p-name { font-size: 12px; font-weight: 800; display: block; }
+  .p-meta { font-size: 10px; color: #94a3b8; margin-top: 2px; display: block; }
+  .btn { width: 100%; border: none; border-radius: 11px; padding: 13px; font-size: 13px; font-weight: 900; letter-spacing: 0.4px; cursor: pointer; margin-top: 10px; }
+  .btn-green { background: #10b981; color: #04130d; }
+  .btn-gold { background: #f59e0b; color: #1a1000; }
+  .btn-dark { background: #1e293b; color: #f8fafc; border: 1px solid #334155; }
+  .btn-red { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
+  .step-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 12px; }
+  .st { background: #111827; border: 1px solid #1e293b; border-radius: 8px; padding: 6px 4px; text-align: center; font-size: 10px; font-weight: 800; color: #64748b; }
+  .st.on { border-color: #fbbf24; color: #fbbf24; background: rgba(245,158,11,0.12); }
+  .st.done { border-color: #10b981; color: #34d399; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .code-box { background: #090d16; border: 1px dashed #fbbf24; border-radius: 10px; padding: 12px; text-align: center; margin: 10px 0; }
+  .code-val { font-size: 18px; font-weight: 900; color: #fbbf24; letter-spacing: 1.5px; }
+  .warn-box { background: rgba(245,158,11,0.12); border: 1px solid #f59e0b; border-radius: 12px; padding: 12px; margin: 10px 0; }
+  .warn-t { font-size: 12px; font-weight: 900; color: #fbbf24; margin-bottom: 4px; }
+  .warn-p { font-size: 11px; color: #fde68a; line-height: 1.45; }
+  .idx-opt { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; margin-bottom: 8px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .idx-opt.sel { border-color: #10b981; background: rgba(16,185,129,0.14); }
+  .team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  .t-btn { background: #0f172a; border: 1px solid #334155; color: #f8fafc; font-size: 11px; font-weight: 800; padding: 8px 4px; border-radius: 8px; cursor: pointer; }
+  .t-btn.out { background: rgba(239,68,68,0.2); border-color: #ef4444; color: #fca5a5; text-decoration: line-through; }
+  .r-row { background: #0f172a; border: 1px solid #1e293b; border-radius: 9px; padding: 9px 11px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; }
+  .r-row.dropped { opacity: 0.45; text-decoration: line-through; border-color: #7f1d1d; }
+  input { width: 100%; background: #090d16; border: 1px solid #334155; border-radius: 10px; padding: 11px; color: #f8fafc; font-size: 13px; margin-top: 6px; }
+  .qr-box { display: none; background: #fff; color: #0a0e17; border-radius: 12px; padding: 12px; text-align: center; margin-top: 10px; }
+  .qr-box img { width: 150px; height: 150px; margin: 6px auto; display: block; }
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0d1320; border-top: 1px solid #1e293b; display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px 14px; z-index: 50; }
+  .n-btn { background: none; border: none; color: #94a3b8; font-size: 10px; font-weight: 800; cursor: pointer; }
+  .n-btn.active { color: #fbbf24; }
+  .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #10b981; color: #04130d; font-size: 12px; font-weight: 900; padding: 8px 16px; border-radius: 999px; display: none; z-index: 99; box-shadow: 0 6px 20px rgba(0,0,0,0.5); }
+</style>
+</head>
+<body>
+<div id="toast" class="toast"></div>
+<div class="wrap">
+  <div class="hero">
+    <img src="image_78eea06d 2.jpg" alt="Endzone Survivor">
+    <div class="hero-ov">
+      <div class="badges">
+        <span class="badge b-gold">10-PLAYER VAULT POOL</span>
+        <span class="badge b-green" id="poolStatus">STEP 1: DRAFT</span>
+      </div>
+      <h1>ENDZONE INDEX SURVIVOR</h1>
+    </div>
+  </div>
+
+  <div class="pool-bar">
+    <span class="pool-lbl">VAULT POOL</span>
+    <span class="pool-val">$25</span>
+  </div>
+
+  <div class="seasons" id="seasonBar">
+    <button class="s-pill active" onclick="setSeason(this,'NFL Playoffs')">NFL Playoffs</button>
+    <button class="s-pill" onclick="setSeason(this,'Off-Season Vault')">Off-Season Vault</button>
+    <button class="s-pill" onclick="setSeason(this,'NCAA Men\'s')">NCAA Men's</button>
+    <button class="s-pill" onclick="setSeason(this,'NCAA Women\'s')">NCAA Women's</button>
+    <button class="s-pill" onclick="setSeason(this,'NHL Playoffs')">NHL Playoffs</button>
+  </div>
+
+  <div class="step-bar">
+    <div class="st on" id="st1">1. DRAFT</div>
+    <div class="st" id="st2">2. PAY / CODE</div>
+    <div class="st" id="st3">3. SAVE NOTE</div>
+    <div class="st" id="st4">4. OPEN VAULT</div>
+  </div>
+
+  <!-- VIEW 1: DRAFT 10-MAN ROSTER -->
+  <div class="view active" id="vDraft">
+    <div class="card">
+      <div class="sec-hd">
+        <span class="sec-t">1. DRAFT 10-MAN ROSTER</span>
+        <span class="sec-t" id="pickCount">0 / 10</span>
+      </div>
+      <p class="sub" id="seasonSub">NFL Playoffs • 10-Player Pool • Stage 1 Points Settle • Stage 2 Team Fall Drops Players</p>
+      <div class="grid2" id="playerGrid"></div>
+      <button class="btn btn-dark" onclick="autoFill10()">AUTO-FILL 10-MAN ROSTER (1 TAP)</button>
+      <button class="btn btn-green" onclick="lockAndGoPay()">LOCK IN 10-MAN ROSTER ➔ PAY / DEPOSIT</button>
+    </div>
+  </div>
+
+  <!-- VIEW 2: PAY / DEPOSIT & CODE WARNING -->
+  <div class="view" id="vPay">
+    <div class="card">
+      <div class="sec-hd">
+        <span class="sec-t">2. PAY / DEPOSIT TO VAULT</span>
+        <span class="badge b-green">0XC372...BB88</span>
+      </div>
+      <p class="sub">Roster locked! Fund your $25 Pool Entry (or $1 Minted Token) via Card/Apple Pay or Direct USDC. No buyer wallet needed.</p>
+
+      <div class="grid2">
+        <button class="btn btn-green" style="margin-top:0" onclick="triggerPay(25)">CARD PAY $25 ENTRY</button>
+        <button class="btn btn-gold" style="margin-top:0" onclick="triggerPay(1)">CARD PAY $1 TOKEN</button>
+      </div>
+      <button class="btn btn-dark" onclick="toggleQR()">DEPOSIT USDC DIRECT (QR / COPY)</button>
+
+      <div class="qr-box" id="qrBox">
+        <div style="font-size:11px;font-weight:800;">SEND BASE / OPTIMISM USDC TO:</div>
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=0xc37255763d55818e8ce6af9c0563e707b3d6bb88" alt="USDC QR">
+        <div style="font-size:10px;font-weight:700;word-break:break-all;margin-bottom:6px;">0xc37255763d55818e8ce6af9c0563e707b3d6bb88</div>
+        <button class="btn btn-dark" style="padding:8px;font-size:11px;" onclick="copyText('0xc37255763d55818e8ce6af9c0563e707b3d6bb88','Wallet address copied!')">COPY WALLET ADDRESS</button>
+      </div>
+
+      <div style="margin-top:12px;">
+        <span class="sec-t" style="font-size:11px;">OR REDEEM GIFT / POOL PASS (IN-XXX-XXX)</span>
+        <input id="passInput" placeholder="Enter Claim Code (e.g. IN-742-918)">
+        <button class="btn btn-dark" onclick="verifyPass()">VERIFY PASS CODE</button>
+      </div>
+
+      <button class="btn btn-gold" onclick="showCodeWarning()">GO TO VAULT ➔</button>
+    </div>
+
+    <!-- STEP 3: SAVE CODE WARNING MODAL CARD -->
+    <div class="card" id="warnCard" style="display:none;border-color:#f59e0b;">
+      <div class="warn-box">
+        <div class="warn-t">⚠️ SAVE YOUR VAULT & ENTRY CODE FIRST</div>
+        <div class="warn-p">Before the vault door opens, copy and save this code into your <b>Apple Notes</b>. You need this exact code to recover your 10-man roster and 355-day vault balance.</div>
+        <div class="code-box">
+          <div style="font-size:10px;color:#94a3b8;margin-bottom:2px;">YOUR ACTIVE SURVIVOR VAULT CODE</div>
+          <div class="code-val" id="entryCodeDisplay">ENT-884-10X</div>
+        </div>
+        <div class="grid2">
+          <button class="btn btn-dark" style="margin-top:0" onclick="copyForNotes()">COPY FOR NOTES</button>
+          <button class="btn btn-dark" style="margin-top:0" onclick="shareToNotes()">SAVE TO NOTES</button>
+        </div>
+      </div>
+      <button class="btn btn-green" onclick="openVaultDoor()">I SAVED MY CODE ➔ OPEN VAULT DOOR</button>
+    </div>
+  </div>
+
+  <!-- VIEW 3: VAULT DOOR OPEN -> SET INDEX BUILD & SAVE TO VAULT -->
+  <div class="view" id="vVault">
+    <div class="card" style="border-color:#10b981;">
+      <div class="sec-hd">
+        <span class="sec-t" style="color:#34d399;">🔓 SURVIVOR VAULT DOOR OPEN</span>
+        <span class="badge b-green">355-DAY LOCK READY</span>
+      </div>
+      <p class="sub">Set your Index Build for this pool, confirm your token deposit, and save everything into your Maturing Vault.</p>
+
+      <div class="sec-t" style="font-size:12px;margin-bottom:6px;">A. SET INDEX BUILD</div>
+      <div class="idx-opt sel" onclick="pickIdx(this,'80/20 Core Floor (WETH + WBTC + tBTC)')">
+        <div>
+          <div style="font-size:12px;font-weight:800;">80/20 Core Rising Floor</div>
+          <div style="font-size:10px;color:#94a3b8;">80% Permanent Core • 20% Index Pods</div>
+        </div>
+        <span class="badge b-green">RECOMMENDED</span>
+      </div>
+      <div class="idx-opt" onclick="pickIdx(this,'Botti Balanced Index')">
+        <div>
+          <div style="font-size:12px;font-weight:800;">Botti Balanced Index</div>
+          <div style="font-size:10px;color:#94a3b8;">Auto-skim +12% spikes / -8% reloads</div>
+        </div>
+        <span class="badge b-gold">BOTTI 5</span>
+      </div>
+      <div class="idx-opt" onclick="pickIdx(this,'High-Growth Singles Basket')">
+        <div>
+          <div style="font-size:12px;font-weight:800;">High-Growth Singles Basket</div>
+          <div style="font-size:10px;color:#94a3b8;">MON • STRK • SONIC • CORE • STX • OP</div>
+        </div>
+        <span class="badge b-gold">GROWTH</span>
+      </div>
+
+      <div class="sec-t" style="font-size:12px;margin:10px 0 4px;">B. PAY / CONFIRM VAULT TOKEN</div>
+      <div class="grid2">
+        <button class="btn btn-gold" style="margin-top:0" onclick="triggerPay(1)">PAY $1 TOKEN</button>
+        <button class="btn btn-green" style="margin-top:0" onclick="triggerPay(25)">PAY $25 FULL POOL</button>
+      </div>
+
+      <div class="sec-t" style="font-size:12px;margin:12px 0 4px;">C. SAVE ROSTER & INDEX BUILD TO VAULT</div>
+      <button class="btn btn-green" onclick="saveAllToVault()">SAVE TO PIGGY MATURING VAULT ➔</button>
+    </div>
+  </div>
+
+  <!-- VIEW 4: MY ACTIVE ROSTER & STAGE 2 TEAM FALL ELIMINATOR -->
+  <div class="view" id="vRoster">
+    <div class="card">
+      <div class="sec-hd">
+        <span class="sec-t">MY ACTIVE 10-MAN ROSTER</span>
+        <span class="badge b-green" id="activeBadge">10 / 10 Active</span>
+      </div>
+      <p class="sub">Stage 2 Divisional+ Rule: Tap any fallen team below to permanently drop their players from your running roster.</p>
+      <div class="team-grid" id="teamGrid"></div>
+      <div id="rosterList"></div>
+      <button class="btn btn-gold" onclick="switchView('vPay')">PROCEED TO PAY / VAULT DOOR ➔</button>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="n-btn active" id="nDraft" onclick="switchView('vDraft')">1. DRAFT</button>
+  <button class="n-btn" id="nPay" onclick="switchView('vPay')">2. PAY</button>
+  <button class="n-btn" id="nVault" onclick="switchView('vVault')">3. VAULT</button>
+  <button class="n-btn" id="nRoster" onclick="switchView('vRoster')">MY ROSTER</button>
+  <button class="n-btn" onclick="window.location.href='index.html'">PIGGY</button>
+</div>
+
+<script>
+const DEST = "0xc37255763d55818e8ce6af9c0563e707b3d6bb88";
+const RAILWAY = "https://inanna-bot-production.up.railway.app/onramp-session";
+const PLAYERS = [
+  {id:1, pos:"QB", name:"J. Allen", team:"BUF", pts:"24.8 PPG"},
+  {id:2, pos:"QB", name:"P. Mahomes", team:"KC", pts:"23.4 PPG"},
+  {id:3, pos:"RB", name:"S. Barkley", team:"PHI", pts:"22.1 PPG"},
+  {id:4, pos:"RB", name:"D. Henry", team:"BAL", pts:"20.9 PPG"},
+  {id:5, pos:"RB", name:"J. Gibbs", team:"DET", pts:"19.6 PPG"},
+  {id:6, pos:"WR", name:"J. Chase", team:"CIN", pts:"21.6 PPG"},
+  {id:7, pos:"WR", name:"A. St. Brown", team:"DET", pts:"19.8 PPG"},
+  {id:8, pos:"WR", name:"A.J. Brown", team:"PHI", pts:"18.5 PPG"},
+  {id:9, pos:"TE", name:"S. LaPorta", team:"DET", pts:"14.2 PPG"},
+  {id:10, pos:"TE", name:"T. Kelce", team:"KC", pts:"13.9 PPG"},
+  {id:11, pos:"FLEX", name:"Z. Flowers (WR)", team:"BAL", pts:"15.1 PPG"},
+  {id:12, pos:"FLEX", name:"J. Cook (RB)", team:"BUF", pts:"16.8 PPG"},
+  {id:13, pos:"K", name:"J. Bates", team:"DET", pts:"10.1 PPG"},
+  {id:14, pos:"DE", name:"A. Hutchinson", team:"DET", pts:"10.8 PPG"}
+];
+const TEAMS = ["BUF","KC","PHI","BAL","DET","LAR","CIN","HOU"];
+let selected = new Set([2,4,5,7,8,9,14,13,11,12]);
+let fallenTeams = new Set();
+let chosenIndex = "80/20 Core Floor (WETH + WBTC + tBTC)";
+let entryCode = localStorage.getItem("ez_entry_code") || ("ENT-" + Math.floor(100 + Math.random()*900) + "-10X");
+localStorage.setItem("ez_entry_code", entryCode);
+document.getElementById("entryCodeDisplay").textContent = entryCode;
+
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.style.display = "block";
+  setTimeout(()=>{ t.style.display = "none"; }, 2600);
+}
+
+function renderDraft(){
+  const g = document.getElementById("playerGrid");
+  g.innerHTML = PLAYERS.map(p => `
+    <button class="p-btn ${selected.has(p.id)?'sel':''}" onclick="toggleP(${p.id})">
+      <span class="p-name">[${p.pos}] ${p.name}</span>
+      <span class="p-meta">${p.team} • ${p.pts}</span>
+    </button>
+  `).join("");
+  document.getElementById("pickCount").textContent = `${selected.size} / 10`;
+}
+
+function toggleP(id){
+  if(selected.has(id)){ selected.delete(id); }
+  else {
+    if(selected.size >= 10){ toast("10 / 10 max selected!"); return; }
+    selected.add(id);
+  }
+  renderDraft();
+}
+
+function autoFill10(){
+  selected = new Set([1,3,5,6,7,9,11,12,13,14]);
+  renderDraft();
+  toast("10-Man Roster Auto-Filled!");
+}
+
+function setStep(n){
+  [1,2,3,4].forEach(i=>{
+    const el = document.getElementById("st"+i);
+    el.className = "st" + (i < n ? " done" : (i === n ? " on" : ""));
+  });
+}
+
+function switchView(id){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll(".n-btn").forEach(b=>b.classList.remove("active"));
+  if(id==="vDraft"){ document.getElementById("nDraft").classList.add("active"); setStep(1); document.getElementById("poolStatus").textContent="STEP 1: DRAFT"; }
+  if(id==="vPay"){ document.getElementById("nPay").classList.add("active"); setStep(2); document.getElementById("poolStatus").textContent="STEP 2: PAY / CODE"; }
+  if(id==="vVault"){ document.getElementById("nVault").classList.add("active"); setStep(4); document.getElementById("poolStatus").textContent="VAULT OPEN"; }
+  if(id==="vRoster"){ document.getElementById("nRoster").classList.add("active"); renderRoster(); }
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function lockAndGoPay(){
+  if(selected.size < 10){ toast("Select all 10 players first!"); return; }
+  localStorage.setItem("ez_roster", JSON.stringify([...selected]));
+  toast("10-Man Roster Locked!");
+  switchView("vPay");
+}
+
+function showCodeWarning(){
+  const wc = document.getElementById("warnCard");
+  wc.style.display = "block";
+  setStep(3);
+  document.getElementById("poolStatus").textContent = "STEP 3: SAVE CODE";
+  wc.scrollIntoView({behavior:"smooth"});
+}
+
+function copyText(txt, msg){
+  if(navigator.clipboard) navigator.clipboard.writeText(txt);
+  toast(msg);
+}
+
+function copyForNotes(){
+  const note = `ENDZONE SURVIVOR VAULT PASS\nCode: ${entryCode}\nPool: $25 (10-Player)\nVault Link: https://chris55de-tech.github.io/piggy-vault-v2/index.html?claim=${entryCode}`;
+  copyText(note, "Copied formatted code for Apple Notes!");
+}
+
+function shareToNotes(){
+  const note = `ENDZONE SURVIVOR VAULT PASS - Code: ${entryCode} - https://chris55de-tech.github.io/piggy-vault-v2/index.html?claim=${entryCode}`;
+  if(navigator.share){
+    navigator.share({ title: "Endzone Survivor Vault Code", text: note }).catch(()=>{});
+  } else {
+    copyForNotes();
+  }
+}
+
+function openVaultDoor(){
+  toast("Vault Door Unlocked!");
+  switchView("vVault");
+}
+
+function pickIdx(el, label){
+  document.querySelectorAll(".idx-opt").forEach(o=>o.classList.remove("sel"));
+  el.classList.add("sel");
+  chosenIndex = label;
+}
+
+function saveAllToVault(){
+  localStorage.setItem("ez_saved_vault", JSON.stringify({ code: entryCode, index: chosenIndex, roster: [...selected], ts: Date.now() }));
+  toast("Saved to Piggy Maturing Vault!");
+  setTimeout(()=>{ window.location.href = `index.html?claim=${encodeURIComponent(entryCode)}&amt=25&idx=${encodeURIComponent(chosenIndex)}`; }, 900);
+}
+
+function toggleQR(){
+  const q = document.getElementById("qrBox");
+  q.style.display = q.style.display === "block" ? "none" : "block";
+}
+
+function verifyPass(){
+  const val = document.getElementById("passInput").value.trim().toUpperCase();
+  if(!val || val.length < 5){ toast("Enter a valid IN-XXX-XXX code"); return; }
+  entryCode = val;
+  document.getElementById("entryCodeDisplay").textContent = entryCode;
+  toast("Pass Verified: " + entryCode);
+  showCodeWarning();
+}
+
+async function triggerPay(usd){
+  toast(`Opening $${usd} Checkout...`);
+  const fallback = `https://pay.coinbase.com/buy/select-asset?addresses=${encodeURIComponent(JSON.stringify({[DEST]:["base","optimism"]}))}&assets=${encodeURIComponent(JSON.stringify(["USDC"]))}&presetFiatAmount=${usd}&fiatCurrency=USD`;
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=>ctrl.abort(), 3800);
+  try {
+    const res = await fetch(RAILWAY, {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ address: DEST, amount: usd, asset: "USDC", network: "base" }),
+      signal: ctrl.signal
+    });
+    clearTimeout(timer);
+    const data = await res.json();
+    window.location.href = (data && (data.url || data.onrampUrl)) ? (data.url || data.onrampUrl) : fallback;
+  } catch(e){
+    clearTimeout(timer);
+    window.location.href = fallback;
+  }
+}
+
+function setSeason(btn, name){
+  document.querySelectorAll(".s-pill").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("seasonSub").textContent = `${name} • 10-Player Pool • Stage 1 Points Settle • Stage 2 Team Fall Drops Players`;
+}
+
+function renderRoster(){
+  const tg = document.getElementById("teamGrid");
+  tg.innerHTML = TEAMS.map(t => `<button class="t-btn ${fallenTeams.has(t)?'out':''}" onclick="toggleTeam('${t}')">${t}</button>`).join("");
+  const list = PLAYERS.filter(p => selected.has(p.id));
+  let active = 0;
+  document.getElementById("rosterList").innerHTML = list.map(p => {
+    const out = fallenTeams.has(p.team);
+    if(!out) active++;
+    return `<div class="r-row ${out?'dropped':''}"><span><b>[${p.pos}] ${p.name}</b> (${p.team})</span><span style="color:${out?'#fca5a5':'#34d399'};font-weight:800;">${out?'DROPPED':p.pts}</span></div>`;
+  }).join("");
+  document.getElementById("activeBadge").textContent = `${active} / ${list.length} Active`;
+}
+
+function toggleTeam(t){
+  if(fallenTeams.has(t)) fallenTeams.delete(t);
+  else fallenTeams.add(t);
+  renderRoster();
+}
+
+renderDraft();
+renderRoster();
+</script>
+</body>
+</html>
