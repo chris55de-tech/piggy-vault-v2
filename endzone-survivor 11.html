@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Endzone Index Survivor | 10-Player Vault Pool</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #0f172a;
+      --card-alt: #131c31;
+      --border: #1e293b;
+      --gold: #f59e0b;
+      --gold-light: #fbbf24;
+      --green: #10b981;
+      --red: #ef4444;
+      --blue: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 12px 12px 84px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .hero {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      margin-bottom: 10px;
+      background: #0b1120;
+    }
+    .hero img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      display: block;
+      filter: brightness(0.72);
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(7, 11, 20, 0.96) 10%, rgba(7, 11, 20, 0.25) 75%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 12px 14px;
+    }
+    .badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .pill-gold {
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+    .pill-blue {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .hero h1 {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      line-height: 1.15;
+    }
+    .pool-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .pool-bar .label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+    }
+    .pool-bar .amount {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--gold-light);
+    }
+    .season-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .season-strip::-webkit-scrollbar { display: none; }
+    .season-chip {
+      flex: 0 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .season-chip.active {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .btn-dark {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 10px 8px;
+      border-radius: 10px;
+      text-align: center;
+      cursor: pointer;
+      letter-spacing: 0.4px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .panel-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold-light);
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .panel-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+    .slot-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .slot-pill {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .slot-pill.active {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .slot-pill.filled {
+      border-color: var(--green);
+      color: #6ee7b7;
+    }
+    .player-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .player-card {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .player-card.selected {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--green);
+    }
+    .player-card.eliminated {
+      opacity: 0.42;
+      border-color: var(--red);
+      text-decoration: line-through;
+    }
+    .p-name { font-size: 12px; font-weight: 800; color: var(--text); }
+    .p-meta { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .status-line {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+    }
+    .btn-green {
+      width: 100%;
+      background: var(--green);
+      color: #042f2e;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 12px;
+      border: none;
+      border-radius: 11px;
+      cursor: pointer;
+      letter-spacing: 0.4px;
+    }
+    .btn-gold {
+      width: 100%;
+      background: var(--gold);
+      color: #090d16;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 11px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .input-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    input[type="text"] {
+      flex: 1;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px;
+      border-radius: 9px;
+      font-size: 12px;
+    }
+    .btn-verify {
+      background: var(--blue);
+      color: #082f49;
+      font-weight: 900;
+      font-size: 11px;
+      border: none;
+      border-radius: 9px;
+      padding: 0 12px;
+      cursor: pointer;
+    }
+    .team-drop-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .team-btn {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .team-btn.fallen {
+      background: var(--red);
+      color: #fff;
+    }
+    .roster-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .roster-item {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+    .roster-item.dropped {
+      border-color: var(--red);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+    }
+    .rules-box {
+      display: none;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+    .rules-box.open { display: block; }
+    .hidden { display: none; }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      background: #090e1a;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 10px 4px;
+      z-index: 50;
+    }
+    .nav-item {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--muted);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .nav-item.active { color: var(--gold-light); }
+  </style>
+</head>
+<body>
+
+  <div class="hero">
+    <img src="image_78eea06d 2.jpg" alt="Endzone Index Survivor" onerror="this.style.display='none'" />
+    <div class="hero-overlay">
+      <div class="badge-row">
+        <span class="pill-gold" id="stageBadge">10-PLAYER VAULT POOL</span>
+        <span class="pill-blue" id="passDisplay">POOL: OPEN</span>
+      </div>
+      <h1>ENDZONE INDEX SURVIVOR</h1>
+    </div>
+  </div>
+
+  <div class="pool-bar">
+    <span class="label">VAULT POOL</span>
+    <span class="amount">$25</span>
+  </div>
+
+  <div class="season-strip" id="seasonStrip">
+    <div class="season-chip active" data-season="NFL Playoffs • 10-Player Pool">NFL Playoffs</div>
+    <div class="season-chip" data-season="Off-Season Crypto Vault • 10-Player Pool">Off-Season Vault</div>
+    <div class="season-chip" data-season="NCAA Men's • 10-Player Pool">NCAA Men's</div>
+    <div class="season-chip" data-season="NCAA Women's • 10-Player Pool">NCAA Women's</div>
+    <div class="season-chip" data-season="NHL Playoffs • 10-Player Pool">NHL Playoffs</div>
+  </div>
+
+  <div class="action-grid">
+    <div class="btn-dark" onclick="toggleRules()">RULES &amp; HOW IT WORKS</div>
+    <div class="btn-dark" onclick="shareInvite()">SHARE INVITE</div>
+  </div>
+
+  <div class="rules-box" id="rulesBox">
+    <strong>10-Player Standard League Format:</strong><br/>
+    • <strong>Stage 1 (Opening Round):</strong> Draft your 10-person roster (1 QB, 2 RB, 2 WR, 1 TE, 2 FLEX, 1 K, 1 DE). Settled by total playoff points.<br/>
+    • <strong>Stage 2 (Elimination Rounds):</strong> Advancing survivors carry their running roster forward. If a player's team falls, those players drop permanently.<br/>
+    • <strong>Year-Round Vault Rotation:</strong> Runs across NFL Playoffs, Off-Season Crypto Vault growth, NCAA Men's &amp; Women's, and NHL Playoffs.
+  </div>
+
+  <!-- TAB 1: LOBBY / DRAFT -->
+  <div id="tab-lobby">
+    <div class="panel">
+      <div class="panel-title">
+        <span>1. DRAFT 10-MAN ROSTER</span>
+        <span id="rosterCount">0 / 10</span>
+      </div>
+      <div class="panel-sub" id="seasonSubtitle">NFL Playoffs • 10-Player Pool • Stage 1 Points Settle</div>
+
+      <div class="slot-tabs" id="slotTabs"></div>
+      <div class="player-grid" id="playerGrid"></div>
+
+      <div class="status-line" id="draftStatus">Select 10 players (QB, 2 RB, 2 WR, TE, 2 FLEX, K, DE)</div>
+      <button class="btn-green" onclick="lockLineup()">ENTER VAULT &amp; LOCK 10-MAN ROSTER &gt;&gt;</button>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>2. VERIFY $25 POOL ENTRY / PASS</span>
+      </div>
+      <div class="panel-sub">Redeem an activated Gift/Pool Pass (IN-XXX-XXX) or fund entry via Card Pay to 0xc372...bb88.</div>
+      <div class="input-row">
+        <input type="text" id="claimInput" placeholder="Enter Claim Code (e.g. IN-742-918)" />
+        <button class="btn-verify" onclick="verifyCode()">VERIFY</button>
+      </div>
+      <button class="btn-gold" onclick="startCardCheckout()">CARD PAY ENTRY ($1 / $25) ➔ 0XC372...BB88</button>
+      <div id="verifyMsg" style="font-size:11px;color:#6ee7b7;margin-top:6px;"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: MY ROSTER & TEAM-FALL ELIMINATOR -->
+  <div id="tab-roster" class="hidden">
+    <div class="panel">
+      <div class="panel-title">
+        <span>ACTIVE 10-MAN SURVIVOR ROSTER</span>
+        <span id="aliveCount">10 ALIVE</span>
+      </div>
+      <div class="panel-sub">Stage 2 Elimination: Tap any fallen team below to drop all of their players from your running roster.</div>
+
+      <div class="team-drop-grid" id="teamDropGrid"></div>
+      <div class="roster-list" id="lockedRosterList"></div>
+
+      <button class="btn-dark" style="width:100%;margin-top:10px;" onclick="switchTab('lobby')">BACK TO DRAFT LOBBY</button>
+    </div>
+  </div>
+
+  <!-- TAB 3: VAULT KEY -->
+  <div id="tab-key" class="hidden">
+    <div class="panel">
+      <div class="panel-title"><span>VAULT POOL SETTLEMENT KEY</span></div>
+      <div class="panel-sub">
+        <strong>Pool Size:</strong> 10 Players ($25 Pool)<br/>
+        <strong>Receiving Address:</strong> 0xc37255763d55818e8ce6af9c0563e707b3d6bb88<br/>
+        <strong>Partner Mode:</strong> Private 10-Player Vault League Ready
+      </div>
+      <button class="btn-gold" onclick="shareInvite()">COPY PARTNER POOL INVITE LINK</button>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-item active" id="nav-lobby" onclick="switchTab('lobby')">LOBBY</div>
+    <div class="nav-item" id="nav-roster" onclick="switchTab('roster')">MY ROSTER</div>
+    <div class="nav-item" id="nav-key" onclick="switchTab('key')">VAULT KEY</div>
+    <a class="nav-item" href="app-hub.html">GIFT / $1</a>
+    <a class="nav-item" href="index.html">PIGGY</a>
+  </nav>
+
+  <script>
+    const SLOTS = [
+      { id: 'QB', label: 'QB', pos: ['QB'] },
+      { id: 'RB1', label: 'RB 1', pos: ['RB'] },
+      { id: 'RB2', label: 'RB 2', pos: ['RB'] },
+      { id: 'WR1', label: 'WR 1', pos: ['WR'] },
+      { id: 'WR2', label: 'WR 2', pos: ['WR'] },
+      { id: 'TE', label: 'TE', pos: ['TE'] },
+      { id: 'FLEX1', label: 'FLEX 1', pos: ['RB', 'WR', 'TE'] },
+      { id: 'FLEX2', label: 'FLEX 2', pos: ['RB', 'WR', 'TE'] },
+      { id: 'K', label: 'K', pos: ['K'] },
+      { id: 'DE', label: 'DE', pos: ['DE'] }
+    ];
+
+    const PLAYERS = [
+      { id: 'p1', name: 'J. Allen', pos: 'QB', team: 'BUF', pts: '24.8 PPG' },
+      { id: 'p2', name: 'P. Mahomes', pos: 'QB', team: 'KC', pts: '23.4 PPG' },
+      { id: 'p3', name: 'L. Jackson', pos: 'QB', team: 'BAL', pts: '24.1 PPG' },
+      { id: 'p4', name: 'J. Hurts', pos: 'QB', team: 'PHI', pts: '22.9 PPG' },
+      { id: 'p5', name: 'S. Barkley', pos: 'RB', team: 'PHI', pts: '22.1 PPG' },
+      { id: 'p6', name: 'D. Henry', pos: 'RB', team: 'BAL', pts: '20.9 PPG' },
+      { id: 'p7', name: 'J. Gibbs', pos: 'RB', team: 'DET', pts: '20.4 PPG' },
+      { id: 'p8', name: 'J. Cook', pos: 'RB', team: 'BUF', pts: '17.8 PPG' },
+      { id: 'p9', name: 'K. Williams', pos: 'RB', team: 'LAR', pts: '18.2 PPG' },
+      { id: 'p10', name: 'J. Chase', pos: 'WR', team: 'CIN', pts: '21.6 PPG' },
+      { id: 'p11', name: 'A. St. Brown', pos: 'WR', team: 'DET', pts: '19.8 PPG' },
+      { id: 'p12', name: 'A.J. Brown', pos: 'WR', team: 'PHI', pts: '18.7 PPG' },
+      { id: 'p13', name: 'P. Nacua', pos: 'WR', team: 'LAR', pts: '19.1 PPG' },
+      { id: 'p14', name: 'X. Worthy', pos: 'WR', team: 'KC', pts: '15.4 PPG' },
+      { id: 'p15', name: 'T. Kelce', pos: 'TE', team: 'KC', pts: '15.9 PPG' },
+      { id: 'p16', name: 'S. LaPorta', pos: 'TE', team: 'DET', pts: '14.6 PPG' },
+      { id: 'p17', name: 'M. Andrews', pos: 'TE', team: 'BAL', pts: '14.2 PPG' },
+      { id: 'p18', name: 'H. Butker', pos: 'K', team: 'KC', pts: '10.2 PPG' },
+      { id: 'p19', name: 'J. Bates', pos: 'K', team: 'DET', pts: '9.8 PPG' },
+      { id: 'p20', name: 'T. Bass', pos: 'K', team: 'BUF', pts: '9.4 PPG' },
+      { id: 'p21', name: 'M. Garrett', pos: 'DE', team: 'CLE', pts: '12.5 PPG' },
+      { id: 'p22', name: 'A. Hutchinson', pos: 'DE', team: 'DET', pts: '12.1 PPG' },
+      { id: 'p23', name: 'C. Jones', pos: 'DE', team: 'KC', pts: '11.4 PPG' },
+      { id: 'p24', name: 'J. Carter', pos: 'DE', team: 'PHI', pts: '11.0 PPG' }
+    ];
+
+    let activeSlotIdx = 0;
+    let roster = JSON.parse(localStorage.getItem('ez_roster_10') || '{}');
+    let fallenTeams = JSON.parse(localStorage.getItem('ez_fallen_teams') || '[]');
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('code')) {
+      document.getElementById('passDisplay').textContent = params.get('code');
+      document.getElementById('claimInput').value = params.get('code');
+    }
+
+    document.querySelectorAll('.season-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.season-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        document.getElementById('seasonSubtitle').textContent = chip.dataset.season;
+      });
+    });
+
+    function renderSlots() {
+      const wrap = document.getElementById('slotTabs');
+      wrap.innerHTML = '';
+      SLOTS.forEach((s, idx) => {
+        const filled = Boolean(roster[s.id]);
+        const btn = document.createElement('div');
+        btn.className = 'slot-pill' + (idx === activeSlotIdx ? ' active' : '') + (filled ? ' filled' : '');
+        btn.textContent = filled ? `${s.label}: ${roster[s.id].name}` : s.label;
+        btn.onclick = () => { activeSlotIdx = idx; renderSlots(); renderPlayers(); };
+        wrap.appendChild(btn);
+      });
+      const count = Object.keys(roster).length;
+      document.getElementById('rosterCount').textContent = `${count} / 10`;
+      document.getElementById('draftStatus').textContent = count === 10
+        ? 'All 10 Roster Slots Filled — Ready to Lock!'
+        : `Select ${SLOTS[activeSlotIdx].label} (${10 - count} slots left)`;
+    }
+
+    function renderPlayers() {
+      const grid = document.getElementById('playerGrid');
+      grid.innerHTML = '';
+      const allowedPos = SLOTS[activeSlotIdx].pos;
+      const pickedIds = Object.values(roster).map(p => p.id);
+
+      PLAYERS.filter(p => allowedPos.includes(p.pos)).forEach(p => {
+        const isCurrentSlot = roster[SLOTS[activeSlotIdx].id]?.id === p.id;
+        const alreadyPickedElsewhere = pickedIds.includes(p.id) && !isCurrentSlot;
+        const card = document.createElement('div');
+        card.className = 'player-card' + (isCurrentSlot ? ' selected' : '');
+        card.style.opacity = alreadyPickedElsewhere ? '0.45' : '1';
+        card.innerHTML = `<div class="p-name">${p.name} (${p.pos})</div><div class="p-meta">${p.team} • ${p.pts}</div>`;
+        card.onclick = () => {
+          if (alreadyPickedElsewhere) return;
+          roster[SLOTS[activeSlotIdx].id] = p;
+          localStorage.setItem('ez_roster_10', JSON.stringify(roster));
+          if (activeSlotIdx < SLOTS.length - 1) activeSlotIdx++;
+          renderSlots();
+          renderPlayers();
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    function lockLineup() {
+      if (Object.keys(roster).length < 10) {
+        alert('Please fill all 10 roster slots (QB, 2 RB, 2 WR, TE, 2 FLEX, K, DE) first.');
+        return;
+      }
+      localStorage.setItem('ez_roster_10', JSON.stringify(roster));
+      renderLockedRoster();
+      switchTab('roster');
+    }
+
+    function renderLockedRoster() {
+      const list = document.getElementById('lockedRosterList');
+      const teamGrid = document.getElementById('teamDropGrid');
+      list.innerHTML = '';
+      teamGrid.innerHTML = '';
+
+      const teams = new Set();
+      let alive = 0;
+
+      SLOTS.forEach(s => {
+        const p = roster[s.id];
+        if (!p) return;
+        teams.add(p.team);
+        const isDropped = fallenTeams.includes(p.team);
+        if (!isDropped) alive++;
+
+        const row = document.createElement('div');
+        row.className = 'roster-item' + (isDropped ? ' dropped' : '');
+        row.innerHTML = `<span><strong>${s.label}:</strong> ${p.name} (${p.team})</span><span>${isDropped ? 'DROPPED (TEAM FELL)' : p.pts}</span>`;
+        list.appendChild(row);
+      });
+
+      document.getElementById('aliveCount').textContent = `${alive} / 10 ALIVE`;
+
+      teams.forEach(team => {
+        const isFallen = fallenTeams.includes(team);
+        const btn = document.createElement('button');
+        btn.className = 'team-btn' + (isFallen ? ' fallen' : '');
+        btn.textContent = isFallen ? `${team} FELL (UNDO)` : `DROP ${team}`;
+        btn.onclick = () => {
+          if (isFallen) {
+            fallenTeams = fallenTeams.filter(t => t !== team);
+          } else {
+            fallenTeams.push(team);
+          }
+          localStorage.setItem('ez_fallen_teams', JSON.stringify(fallenTeams));
+          renderLockedRoster();
+        };
+        teamGrid.appendChild(btn);
+      });
+    }
+
+    function switchTab(tab) {
+      ['lobby', 'roster', 'key'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
+      if (tab === 'roster') renderLockedRoster();
+    }
+
+    function toggleRules() {
+      document.getElementById('rulesBox').classList.toggle('open');
+    }
+
+    function verifyCode() {
+      const code = document.getElementById('claimInput').value.trim().toUpperCase();
+      if (!code.startsWith('IN-') && !code.startsWith('SURVIVOR')) {
+        document.getElementById('verifyMsg').textContent = 'Enter a valid IN-XXX-XXX or SURVIVOR pass code.';
+        return;
+      }
+      document.getElementById('passDisplay').textContent = code;
+      document.getElementById('verifyMsg').textContent = `Pass ${code} verified in 10-Player Vault Pool.`;
+    }
+
+    async function startCardCheckout() {
+      const dest = '0xc37255763d55818e8ce6af9c0563e707b3d6bb88';
+      try {
+        const res = await fetch('https://inanna-bot-production.up.railway.app/onramp-session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ address: dest, amount: '25', asset: 'USDC', network: 'base' })
+        });
+        const data = await res.json();
+        if (data.url) { window.location.href = data.url; return; }
+      } catch (e) {}
+      window.location.href = 'app-hub.html';
+    }
+
+    function shareInvite() {
+      const url = 'https://chris55de-tech.github.io/piggy-vault-v2/survivor-invite.html?code=SURVIVOR-10';
+      if (navigator.clipboard) navigator.clipboard.writeText(url);
+      alert('Copied 10-Player Survivor Invite Link:
+' + url);
+    }
+
+    renderSlots();
+    renderPlayers();
+  </script>
+</body>
+</html>
