@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>INANNA • Gift Card & $1 Coin Hub</title>
+<style>
+body{margin:0;background:#0a0e17;color:#fff;font-family:-apple-system,sans-serif}
+.wrap{max-width:440px;margin:0 auto;padding:16px 16px 84px}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1f2937;padding-bottom:10px}
+.logo{font-weight:900;font-size:17px;color:#f5b014}
+.card{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:14px;margin-top:12px}
+.lbl{font-size:11px;color:#9ca3af;text-transform:uppercase;margin-bottom:8px}
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tbtn{background:#1f2937;border:1px solid #374151;color:#fff;padding:10px 6px;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer}
+.tbtn.on{background:#f5b014;color:#0a0e17;border-color:#f5b014}
+.passbox{margin-top:12px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#182032,#0d1320);border:1px solid #f5b014;text-align:center}
+.code{font-family:monospace;font-size:22px;font-weight:900;color:#f5b014;letter-spacing:1px;margin:6px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.btn{width:100%;padding:13px;border:none;border-radius:12px;font-weight:800;font-size:13px;cursor:pointer;text-align:center;box-sizing:border-box}
+.green{background:#10b981;color:#06281e}
+.gold{background:#f5b014;color:#0a0e17}
+.dark{background:#1f2937;color:#e5e7eb;border:1px solid #374151}
+.addr{font-family:monospace;font-size:11px;background:#0a0e17;padding:8px;border-radius:8px;word-break:break-all;color:#f5b014;border:1px dashed #374151;margin:8px 0}
+.qr{display:none;text-align:center;margin-top:10px;padding:10px;background:#0a0e17;border-radius:12px}
+.qr img{width:150px;height:150px;background:#fff;padding:6px;border-radius:8px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#0d1320;border-top:1px solid #1f2937;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 0}
+.nav a{color:#9ca3af;text-decoration:none;font-size:11px;font-weight:700;text-align:center}
+.nav a.act{color:#f5b014}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo">🎁 GIFT CARD & $1 COIN HUB</div>
+    <span style="font-size:11px;color:#10b981">LIVE STORE</span>
+  </div>
+
+  <div class="card">
+    <div class="lbl">1. Select Card / Coin Type</div>
+    <div class="types">
+      <button class="tbtn on" onclick="pickType('PIGGY $1 COIN',1,this)">Piggy $1 Coin</button>
+      <button class="tbtn" onclick="pickType('GOLD GIFT CARD',10,this)">Gold Gift ($10)</button>
+      <button class="tbtn" onclick="pickType('SURVIVOR PASS',2.5,this)">Survivor Pass</button>
+    </div>
+
+    <div class="passbox">
+      <div id="cardTitle" style="font-size:12px;font-weight:800;color:#9ca3af">PIGGY $1 COIN • CLAIM PASS</div>
+      <div id="claimCode" class="code">IN-742-918</div>
+      <div style="font-size:11px;color:#d1d5db">Enter Claim Code in Piggy Vault or Endzone Index Survivor</div>
+      <div class="grid2">
+        <button class="btn dark" onclick="newCode()">NEW CODE</button>
+        <button class="btn gold" onclick="copyCode()">COPY CODE</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="lbl">2. Customer Payment Collection (<span id="payAmt">$1</span>)</div>
+    <div class="grid2">
+      <button class="btn green" onclick="payCard()">CARD PAY<br><small>Apple / Debit</small></button>
+      <button class="btn dark" onclick="toggleQR()">DEPOSIT TO COIN<br><small>Direct USDC QR</small></button>
+    </div>
+    <div id="status" style="font-size:12px;color:#9ca3af;margin-top:8px">Settles directly to 0xc372...bb88 (Optimism USDC)</div>
+    <div id="qrBox" class="qr">
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=0xc37255763d55818e8ce6af9c0563e707b3d6bb88" alt="Deposit QR">
+      <div class="addr">0xc37255763d55818e8ce6af9c0563e707b3d6bb88</div>
+      <button class="btn gold" onclick="copyAddr()">COPY STORE ADDRESS</button>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <a href="index.html">PIGGY STORE</a>
+  <a class="act" href="app-hub.html">GIFT $1</a>
+  <a href="endzone-survivor.html">SURVIVOR</a>
+  <a href="store-dashboard.html">OPS DESK</a>
+</div>
+
+<script>
+const DEST = "0xc37255763d55818e8ce6af9c0563e707b3d6bb88";
+const API = "https://inanna-bot-production.up.railway.app/onramp-session";
+let price = 1;
+
+function newCode(){
+  const a = Math.floor(100 + Math.random()*900);
+  const b = Math.floor(100 + Math.random()*900);
+  const c = "IN-" + a + "-" + b;
+  document.getElementById('claimCode').textContent = c;
+  localStorage.setItem('inanna_last_code', c);
+}
+newCode();
+
+function pickType(name, amt, el){
+  price = amt;
+  document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('cardTitle').textContent = name + " • CLAIM PASS";
+  document.getElementById('payAmt').textContent = "$" + amt;
+}
+function copyCode(){
+  const c = document.getElementById('claimCode').textContent;
+  navigator.clipboard.writeText(c);
+  alert("Claim Code copied: " + c);
+}
+function copyAddr(){
+  navigator.clipboard.writeText(DEST);
+  alert("Copied Store Address: " + DEST);
+}
+function toggleQR(){
+  const q = document.getElementById('qrBox');
+  q.style.display = q.style.display === 'block' ? 'none' : 'block';
+}
+async function payCard(){
+  const st = document.getElementById('status');
+  st.textContent = "Connecting guest card checkout ($" + price + ")...";
+  try{
+    const res = await fetch(API, {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({
+        address: DEST,
+        destinationAddress: DEST,
+        blockchain: "optimism",
+        asset: "USDC",
+        amount: price,
+        defaultPaymentMethod: "CARD"
+      })
+    });
+    const data = await res.json();
+    const url = data.url || data.onrampUrl || data.sessionUrl;
+    if(url){ window.location.href = url; }
+    else {
+      st.textContent = "Note: " + (data.error || "Use Direct Deposit QR below for $1 sends.");
+      document.getElementById('qrBox').style.display = 'block';
+    }
+  }catch(e){
+    st.textContent = "Direct Deposit QR opened below.";
+    document.getElementById('qrBox').style.display = 'block';
+  }
+}
+</script>
+</body>
+</html>
