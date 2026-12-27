@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Endzone Survivor • Division Championship</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #070b14; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px; }
+  .card { position: relative; width: 100%; max-width: 420px; height: 84vh; max-height: 760px; border-radius: 26px; overflow: hidden; border: 1px solid rgba(250, 204, 21, 0.45); box-shadow: 0 24px 60px rgba(0,0,0,0.85); background: #0f172a; }
+  .hero-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .top-grad { position: absolute; top: 0; left: 0; right: 0; height: 34%; background: linear-gradient(180deg, rgba(5,9,18,0.88) 0%, rgba(5,9,18,0) 100%); pointer-events: none; }
+  .bot-grad { position: absolute; bottom: 0; left: 0; right: 0; height: 52%; background: linear-gradient(0deg, rgba(5,9,18,0.97) 0%, rgba(5,9,18,0.82) 55%, rgba(5,9,18,0) 100%); pointer-events: none; }
+  .top-pill { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(250, 204, 21, 0.55); color: #facc15; padding: 7px 16px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; white-space: nowrap; backdrop-filter: blur(8px); }
+  .bottom-overlay { position: absolute; bottom: 26px; left: 20px; right: 20px; text-align: center; }
+  .title { font-size: 26px; font-weight: 900; letter-spacing: 0.5px; color: #ffffff; text-shadow: 0 4px 18px rgba(0,0,0,0.9); margin-bottom: 6px; }
+  .sub { font-size: 13px; font-weight: 600; color: #cbd5e1; margin-bottom: 18px; letter-spacing: 0.4px; }
+  .enter-btn { display: block; width: 100%; background: linear-gradient(135deg, #facc15 0%, #f59e0b 100%); color: #090d16; font-size: 16px; font-weight: 900; letter-spacing: 1px; padding: 16px; border-radius: 999px; text-decoration: none; box-shadow: 0 10px 28px rgba(245, 158, 11, 0.45); transition: transform 0.15s ease; }
+  .enter-btn:active { transform: scale(0.97); }
+</style>
+</head>
+<body>
+  <div class="card">
+    <img src="image_78eea06d%202.jpg" alt="Endzone Survivor Stadium" class="hero-img">
+    <div class="top-grad"></div>
+    <div class="bot-grad"></div>
+    <div class="top-pill">DIVISION CHAMPIONSHIP • 10-PLAYER POOL</div>
+    <div class="bottom-overlay">
+      <div class="title">ENDZONE SURVIVOR</div>
+      <div class="sub">$25 CRYPTO VAULT POOL • PRINCIPAL PROTECTED</div>
+      <a id="enterLink" href="endzone-survivor.html?code=SURVIVOR-10" class="enter-btn">ENTER POOL</a>
+    </div>
+  </div>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code') || 'SURVIVOR-10';
+  document.getElementById('enterLink').href = 'endzone-survivor.html?code=' + encodeURIComponent(code);
+</script>
+</body>
+</html>
