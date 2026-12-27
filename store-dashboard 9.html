@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>INANNA Platform • Master Pill Command</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --card: #0e1626;
+    --card-2: #141f35;
+    --gold: #f5b942;
+    --gold-dim: rgba(245, 185, 66, 0.16);
+    --green: #16c784;
+    --text: #f3f6fc;
+    --muted: #8ea0c0;
+    --border: rgba(245, 185, 66, 0.25);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 12px 12px 92px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .pill-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .pill-btn {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 999px;
+    padding: 11px 6px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .pill-btn.active {
+    background: var(--gold);
+    color: #070b14;
+    border-color: var(--gold);
+    box-shadow: 0 0 14px rgba(245, 185, 66, 0.45);
+  }
+  .pill-btn.queued {
+    opacity: 0.55;
+    border-style: dashed;
+    font-size: 11px;
+    padding: 9px 4px;
+  }
+  .hero-card {
+    background: linear-gradient(180deg, #101a2e 0%, #0b1220 100%);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 16px 14px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(22, 199, 132, 0.14);
+    border: 1px solid rgba(22, 199, 132, 0.4);
+    color: #5ef2b5;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+  .coin-wrap {
+    width: 148px;
+    height: 148px;
+    margin: 0 auto 10px;
+    border-radius: 50%;
+    padding: 4px;
+    background: radial-gradient(circle, rgba(245,185,66,0.4) 0%, rgba(245,185,66,0.05) 70%);
+    box-shadow: 0 0 26px rgba(245, 185, 66, 0.25);
+  }
+  .coin-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid var(--gold);
+    display: block;
+  }
+  .hero-title {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 0.6px;
+    margin: 2px 0;
+  }
+  .hero-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .reset-btn {
+    background: rgba(255,255,255,0.07);
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .section-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .section-title {
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 0.4px;
+  }
+  .badge {
+    background: var(--gold-dim);
+    color: var(--gold);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 10px;
+    font-weight: 800;
+  }
+  .route-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .route-btn {
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    padding: 10px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    text-align: center;
+    cursor: pointer;
+  }
+  .route-btn.active {
+    border-color: var(--gold);
+    background: rgba(245, 185, 66, 0.16);
+    color: var(--gold);
+  }
+  .amt-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .amt-btn {
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 10px 4px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .amt-btn.active {
+    background: var(--gold);
+    color: #070b14;
+    border-color: var(--gold);
+  }
+  .custom-amt-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card-2);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 12px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+  }
+  .custom-amt-wrap span { font-size: 13px; font-weight: 800; color: var(--gold); }
+  .custom-amt-wrap input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 800;
+    outline: none;
+  }
+  .qr-box {
+    background: #ffffff;
+    color: #070b14;
+    border-radius: 16px;
+    padding: 12px;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .qr-box img {
+    width: 175px;
+    height: 175px;
+    display: block;
+    margin: 0 auto 6px;
+  }
+  .qr-caption {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+  }
+  .pay-cta {
+    display: block;
+    width: 100%;
+    background: var(--green);
+    color: #05140d;
+    border: none;
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 900;
+    text-align: center;
+    text-decoration: none;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  .copy-cta {
+    display: block;
+    width: 100%;
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 12px;
+    padding: 11px;
+    font-size: 12px;
+    font-weight: 800;
+    text-align: center;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+  .note-box {
+    background: rgba(245, 185, 66, 0.08);
+    border-left: 3px solid var(--gold);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #dce4f5;
+  }
+  .sub-pills {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .launch-card {
+    background: var(--card-2);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .launch-card h4 { margin: 0 0 3px; font-size: 13px; color: var(--gold); }
+  .launch-card p { margin: 0; font-size: 11px; color: var(--muted); }
+  .go-link {
+    background: var(--gold);
+    color: #070b14;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 8px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .token-grid-20 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .tok-slot {
+    background: var(--card-2);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 7px 4px;
+    text-align: center;
+  }
+  .tok-slot.core { border-color: rgba(245, 185, 66, 0.4); }
+  .tok-sym { font-size: 11px; font-weight: 900; color: var(--text); display: block; }
+  .tok-tag { font-size: 9px; color: var(--muted); display: block; margin-top: 2px; }
+  .queued-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted);
+    margin: 14px 0 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+  .ctrl-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--card-2);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+  .ctrl-row input {
+    width: 96px;
+    background: #070b14;
+    border: 1px solid var(--border);
+    color: var(--gold);
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-weight: 800;
+    text-align: right;
+  }
+</style>
+</head>
+<body>
+
+<div class="pill-grid" id="topPills">
+  <button class="pill-btn" data-tab="POLLY" onclick="selectTab('POLLY')">POLLY</button>
+  <button class="pill-btn" data-tab="ARB" onclick="selectTab('ARB')">ARB</button>
+  <button class="pill-btn" data-tab="OP" onclick="selectTab('OP')">OP</button>
+  <button class="pill-btn" data-tab="VAULT" onclick="selectTab('VAULT')">VAULT</button>
+  <button class="pill-btn" data-tab="STORE" onclick="selectTab('STORE')">STORE</button>
+  <button class="pill-btn" data-tab="DIRECTPAY" onclick="selectTab('DIRECTPAY')">DIRECT PAY</button>
+</div>
+
+<div class="hero-card">
+  <div class="status-pill"><span class="dot"></span> INANNA MASTER • READY</div>
+  <div class="coin-wrap">
+    <img src="image_46f60e84.jpg" alt="INANNA Platform">
+  </div>
+  <div class="hero-title">INANNA PLATFORM</div>
+  <div class="hero-sub" id="heroSub">Simple Home View • Tap Any Pill Above</div>
+  <button class="reset-btn" onclick="selectTab('HOME')">← Simple Home View</button>
+</div>
+
+<!-- DIRECT PAY: MOTHER FEED PORT ($100-$500 + CUSTOM, 4 ROUTES) -->
+<div class="panel" id="panel-DIRECTPAY">
+  <div class="section-card">
+    <div class="section-head">
+      <span class="section-title">MOTHER FEED PORT</span>
+      <span class="badge" id="routeBadge">ROUTE #1 • PRIMARY</span>
+    </div>
+
+    <div class="route-grid">
+      <button class="route-btn active" id="rt-1" onclick="setRoute(1)">#1 PRIMARY</button>
+      <button class="route-btn" id="rt-2" onclick="setRoute(2)">#2 BOTTI 5</button>
+      <button class="route-btn" id="rt-3" onclick="setRoute(3)">#3 COINBASE</button>
+      <button class="route-btn" id="rt-4" onclick="setRoute(4)">#4 BASE WALLET</button>
+    </div>
+
+    <div class="amt-row">
+      <button class="amt-btn" onclick="setAmt(100, this)">$100</button>
+      <button class="amt-btn" onclick="setAmt(200, this)">$200</button>
+      <button class="amt-btn active" onclick="setAmt(300, this)">$300</button>
+      <button class="amt-btn" onclick="setAmt(400, this)">$400</button>
+      <button class="amt-btn" onclick="setAmt(500, this)">$500</button>
+    </div>
+
+    <div class="custom-amt-wrap">
+      <span>CUSTOM $</span>
+      <input type="number" id="customAmtInput" min="5" max="500" placeholder="Enter $5–$500 (e.g. 490)" oninput="setCustomAmt(this.value)">
+      <span style="font-size:10px;color:#8ea0c0;">MAX $500</span>
+    </div>
+
+    <div class="qr-box">
+      <img id="qrImg" src="" alt="Deposit QR">
+      <div class="qr-caption" id="qrCaption">SCAN WITH PHONE • $300 DEPOSIT</div>
+    </div>
+
+    <a class="pay-cta" id="payMeBtn" href="#" target="_blank" rel="noopener">PAY ME $300 NOW</a>
+    <button class="copy-cta" id="copyPayBtn" onclick="copyPayLink()">Copy Payment Link for Other Device</button>
+
+    <div class="note-box">
+      <strong>Simple Deposit Steps:</strong><br>
+      1. Choose $100–$500 (or custom up to $500) above.<br>
+      2. Scan QR with your phone camera or tap Pay Me.<br>
+      3. Complete with Apple Pay or Debit Card — no crypto app needed.
+    </div>
+  </div>
+</div>
+
+<!-- VAULT PILL: PUBLIC PIGGY HUB (SURVIVOR, PIGGY GIFT, PIGGY INVITE) -->
+<div class="panel" id="panel-VAULT">
+  <div class="section-card">
+    <div class="section-head">
+      <span class="section-title">PIGGY VAULT HUB</span>
+      <span class="badge">PUBLIC FUNNELS</span>
+    </div>
+    <div class="sub-pills">
+      <button class="pill-btn active" onclick="filterVault('ALL', this)">ALL DOORS</button>
+      <button class="pill-btn" onclick="filterVault('GAME', this)">SURVIVOR</button>
+      <button class="pill-btn" onclick="filterVault('GIFT', this)">PIGGY GIFT</button>
+    </div>
+
+    <div class="launch-card v-item" data-v="GAME">
+      <div>
+        <h4>Endzone Index Survivor</h4>
+        <p>10-Player Pool • $25 Entry • Unified Lab</p>
+      </div>
+      <a class="go-link" href="survivor-invite.html?code=SURVIVOR-10">OPEN →</a>
+    </div>
+
+    <div class="launch-card v-item" data-v="GIFT">
+      <div>
+        <h4>Piggy Gift Card Hub</h4>
+        <p>$1–$50 Passes • Single-Use IN-XXX Codes</p>
+      </div>
+      <a class="go-link" href="app-hub.html">OPEN →</a>
+    </div>
+
+    <div class="launch-card v-item" data-v="INVITE">
+      <div>
+        <h4>Piggy Vault Front Door</h4>
+        <p>Invite Cover & Concept FAQ</p>
+      </div>
+      <a class="go-link" href="invite.html?code=INANNA-VIP-1626">OPEN →</a>
+    </div>
+
+    <div class="launch-card v-item" data-v="LAB">
+      <div>
+        <h4>Unified Old Vault & First Mint Lab</h4>
+        <p>24×$1 Index + $1 Mint (1,333 @ $0.00075)</p>
+      </div>
+      <a class="go-link" href="unified-lab.html">OPEN →</a>
+    </div>
+  </div>
+</div>
+
+<!-- PERSONAL 20-TOKEN COLLECTION PILLS: POLLY, ARB, OP -->
+<div class="panel" id="panel-POLLY">
+  <div class="section-card">
+    <div class="section-head">
+      <span class="section-title">POLLY • 20-TOKEN COLLECTION</span>
+      <span class="badge">POLYGON SLEEVE</span>
+    </div>
+    <div class="token-grid-20" id="grid-POLLY"></div>
+  </div>
+</div>
+
+<div class="panel" id="panel-ARB">
+  <div class="section-card">
+    <div class="section-head">
+      <span class="section-title">ARB • 20-TOKEN COLLECTION</span>
+      <span class="badge">COLLECTION SLEEVE</span>
+    </div>
+    <div class="token-grid-20" id="grid-ARB"></div>
+  </div>
+</div>
+
+<div class="panel" id="panel-OP">
+  <div class="section-card">
+    <div class="section-head">
+      <span class="section-title">OP • 20-TOKEN COLLECTION</span>
+      <span class="badge">OPTIMISM SLEEVE</span>
+    </div>
+    <div class="token-grid-20" id="grid-OP"></div>
+  </div>
+</div>
+
+<!-- STORE PILL: MASTER CONTROLS + 20-TOKEN COLLECTION -->
+<div class="panel" id="panel-STORE">
+  <div class="section-card">
+    <div class="section-head">
+      <span class="section-title">STORE • ENGINE & 20-TOKEN SETUP</span>
+      <span class="badge">BOTTI 5 • 80/20</span>
+    </div>
+    <div class="ctrl-row">
+      <span>First Mint Token Rate ($ / token)</span>
+      <input type="text" id="mintRateInput" value="0.00075" onchange="saveStoreCfg()">
+    </div>
+    <div class="ctrl-row">
+      <span>Base Borrow From Self Tier (%)</span>
+      <input type="number" id="borrowTierInput" value="30" min="30" max="75" onchange="saveStoreCfg()">
+    </div>
+    <div class="ctrl-row">
+      <span>Botti 5 Gas Fuel Reserve ($)</span>
+      <input type="number" id="gasFuelInput" value="75" onchange="saveStoreCfg()">
+    </div>
+    <div class="token-grid-20" id="grid-STORE"></div>
+  </div>
+</div>
+
+<!-- NEXT WEEK EXPANSION PILL ROW (QUEUED) -->
+<div class="queued-label">Next Week Expansion Pills (Queued)</div>
+<div class="pill-grid">
+  <button class="pill-btn queued" onclick="queuedToast('LAGOON')">LAGOON</button>
+  <button class="pill-btn queued" onclick="queuedToast('SONIC')">SONIC</button>
+  <button class="pill-btn queued" onclick="queuedToast('MON')">MON</button>
+  <button class="pill-btn queued" onclick="queuedToast('XRP')">XRP</button>
+  <button class="pill-btn queued" onclick="queuedToast('DOGE')">DOGE</button>
+  <button class="pill-btn queued" onclick="queuedToast('BASE')">BASE</button>
+</div>
+
+<script>
+const ROUTES = {
+  1: { label: "ROUTE #1 • PRIMARY", addr: "0xc37255763d55818e8ce6af9c0563e707b3d6bb88" },
+  2: { label: "ROUTE #2 • BOTTI 5", addr: "0xcd668E0f1CA37Ac4A07733b42f01A9433d42f052" },
+  3: { label: "ROUTE #3 • COINBASE", addr: "0x3C8BD33c5A365D65458efa5Ba0680B46CAb07522" },
+  4: { label: "ROUTE #4 • BASE WALLET", addr: "0xa2039c74cdb7a2f4f7c1e1a087fc7f847825443c" }
+};
+
+let activeRoute = 1;
+let activeAmt = 300;
+
+const COLLECTION_20 = [
+  { s: "WETH", t: "CORE" }, { s: "WBTC", t: "CORE" }, { s: "tBTC", t: "CORE" }, { s: "SOL", t: "IDX 04" },
+  { s: "LINK", t: "IDX 05" }, { s: "AAVE", t: "IDX 06" }, { s: "UNI", t: "IDX 07" }, { s: "CRV", t: "IDX 08" },
+  { s: "GMX", t: "IDX 09" }, { s: "SUSHI", t: "IDX 10" }, { s: "WBNB", t: "IDX 11" }, { s: "OP", t: "IDX 12" },
+  { s: "POL", t: "IDX 13" }, { s: "SONIC", t: "IDX 14" }, { s: "MON", t: "IDX 15" }, { s: "STRK", t: "IDX 16" },
+  { s: "CORE", t: "IDX 17" }, { s: "STX", t: "IDX 18" }, { s: "TRAC", t: "IDX 19" }, { s: "FET", t: "IDX 20" }
+];
+
+function render20Grid(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = COLLECTION_20.map((item, i) => `
+    <div class="tok-slot ${i < 3 ? 'core' : ''}">
+      <span class="tok-sym">${item.s}</span>
+      <span class="tok-tag">${item.t}</span>
+    </div>
+  `).join("");
+}
+
+function selectTab(tab) {
+  document.querySelectorAll("#topPills .pill-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.tab === tab);
+  });
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  const sub = document.getElementById("heroSub");
+  if (tab === "HOME") {
+    sub.textContent = "Simple Home View • Tap Any Pill Above";
+    return;
+  }
+  const target = document.getElementById("panel-" + tab);
+  if (target) target.classList.add("active");
+  sub.textContent = "Viewing " + tab + " Pill Dashboard";
+}
+
+function buildCheckoutUrl(routeId, amt) {
+  const dest = ROUTES[routeId].addr;
+  const addresses = encodeURIComponent(JSON.stringify([{ address: dest, blockchains: ["base", "optimism", "polygon"] }]));
+  const assets = encodeURIComponent(JSON.stringify(["USDC"]));
+  return `https://pay.coinbase.com/buy/select-asset?appId=inanna-vault&addresses=${addresses}&assets=${assets}&presetFiatAmount=${amt}&fiatCurrency=USD`;
+}
+
+function updatePayUI() {
+  document.getElementById("routeBadge").textContent = ROUTES[activeRoute].label;
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById("rt-" + i).classList.toggle("active", i === activeRoute);
+  }
+  const url = buildCheckoutUrl(activeRoute, activeAmt);
+  document.getElementById("payMeBtn").href = url;
+  document.getElementById("payMeBtn").textContent = `PAY ME $${activeAmt} NOW`;
+  document.getElementById("qrCaption").textContent = `SCAN WITH PHONE • $${activeAmt} DEPOSIT`;
+  document.getElementById("qrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(url)}`;
+}
+
+function setRoute(id) {
+  activeRoute = id;
+  updatePayUI();
+}
+
+function setAmt(val, btn) {
+  activeAmt = val;
+  document.getElementById("customAmtInput").value = "";
+  document.querySelectorAll(".amt-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  updatePayUI();
+}
+
+function setCustomAmt(val) {
+  const num = parseInt(val, 10);
+  if (!isNaN(num) && num >= 5 && num <= 500) {
+    activeAmt = num;
+    document.querySelectorAll(".amt-btn").forEach(b => b.classList.remove("active"));
+    updatePayUI();
+  }
+}
+
+function copyPayLink() {
+  const url = buildCheckoutUrl(activeRoute, activeAmt);
+  navigator.clipboard.writeText(url).then(() => {
+    const btn = document.getElementById("copyPayBtn");
+    btn.textContent = `Copied $${activeAmt} Payment Link!`;
+    setTimeout(() => { btn.textContent = "Copy Payment Link for Other Device"; }, 2200);
+  });
+}
+
+function filterVault(cat, btn) {
+  document.querySelectorAll("#panel-VAULT .sub-pills .pill-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  document.querySelectorAll(".v-item").forEach(card => {
+    card.style.display = (cat === "ALL" || card.dataset.v === cat) ? "flex" : "none";
+  });
+}
+
+function saveStoreCfg() {
+  localStorage.setItem("inanna_mint_rate", document.getElementById("mintRateInput").value);
+  localStorage.setItem("inanna_borrow_tier", document.getElementById("borrowTierInput").value);
+  localStorage.setItem("inanna_gas_fuel", document.getElementById("gasFuelInput").value);
+}
+
+function queuedToast(name) {
+  document.getElementById("heroSub").textContent = name + " 20-Token Pill queued for next week's expansion";
+}
+
+["grid-POLLY", "grid-ARB", "grid-OP", "grid-STORE"].forEach(render20Grid);
+updatePayUI();
+</script>
+</body>
+</html>
