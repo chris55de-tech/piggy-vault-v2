@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>INANNA • Unified Vault & First Mint Lab</title>
+<style>
+  :root {
+    --bg: #08090c;
+    --card: #11131a;
+    --card-2: #171a24;
+    --border: #252a3a;
+    --gold: #f5b942;
+    --gold-dim: rgba(245, 185, 66, 0.14);
+    --green: #10b981;
+    --green-dim: rgba(16, 185, 129, 0.14);
+    --blue: #3b82f6;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 0 0 92px 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.4;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 14px; }
+
+  /* Header */
+  .top-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; margin-bottom: 12px;
+  }
+  .brand { font-weight: 800; font-size: 13px; letter-spacing: 0.08em; color: var(--gold); }
+  .pill-status {
+    font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: var(--gold-dim); color: var(--gold); border: 1px solid rgba(245,185,66,0.35);
+  }
+  .pill-status.unlocked {
+    background: var(--green-dim); color: var(--green); border-color: rgba(16,185,129,0.4);
+  }
+
+  /* 4-Tab Bar (Hidden until Door Opens) */
+  .tab-bar {
+    display: none; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    margin-bottom: 12px;
+  }
+  .tab-bar.visible { display: grid; }
+  .tab-btn {
+    background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    padding: 9px 4px; border-radius: 10px; font-size: 11px; font-weight: 700;
+    text-align: center; cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--gold-dim); border-color: var(--gold); color: var(--gold);
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 14px; margin-bottom: 12px;
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .card-title { font-size: 12px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text); }
+  .info-circle {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 1px solid var(--gold); color: var(--gold); background: var(--gold-dim);
+    font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0;
+  }
+
+  /* Door & Incubator Visuals */
+  .door-frame {
+    position: relative; border-radius: 14px; overflow: hidden;
+    border: 1px solid var(--border); background: #000; margin-bottom: 12px;
+  }
+  .door-frame img {
+    width: 100%; height: 260px; object-fit: cover; display: block;
+  }
+  .door-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(8,9,12,0.95) 8%, rgba(8,9,12,0.2) 60%, rgba(8,9,12,0.5) 100%);
+    display: flex; flex-direction: column; justify-content: space-between; padding: 14px;
+  }
+  .door-tag {
+    align-self: flex-start; font-size: 10px; font-weight: 800; letter-spacing: 0.08em;
+    padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,0.75);
+    border: 1px solid var(--gold); color: var(--gold);
+  }
+
+  /* Inputs & Buttons */
+  .input-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+  input[type="text"], input[type="password"] {
+    width: 100%; background: var(--card-2); border: 1px solid var(--border);
+    color: var(--text); padding: 11px 12px; border-radius: 10px; font-size: 14px;
+    outline: none;
+  }
+  input:focus { border-color: var(--gold); }
+
+  .btn {
+    width: 100%; padding: 13px 14px; border-radius: 12px; border: none;
+    font-size: 13px; font-weight: 800; letter-spacing: 0.04em; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-gold { background: var(--gold); color: #0b0d12; }
+  .btn-green { background: var(--green); color: #051b11; }
+  .btn-dark { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-sm { padding: 8px 10px; font-size: 11px; border-radius: 9px; }
+
+  .warn-box {
+    background: rgba(245,185,66,0.1); border: 1px solid rgba(245,185,66,0.4);
+    border-radius: 12px; padding: 10px 12px; font-size: 12px; color: #fde68a;
+    margin-bottom: 10px;
+  }
+
+  /* Mode Switcher */
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .mode-box {
+    background: var(--card-2); border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 10px; text-align: center; cursor: pointer;
+  }
+  .mode-box.active { border-color: var(--gold); background: var(--gold-dim); }
+  .mode-box .m-title { font-size: 12px; font-weight: 800; color: var(--text); }
+  .mode-box.active .m-title { color: var(--gold); }
+  .mode-box .m-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* 11-Token Game Grid (No ARB) */
+  .token-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .tok-btn {
+    background: var(--card-2); border: 1px solid var(--border); border-radius: 11px;
+    padding: 9px 6px; text-align: center; cursor: pointer;
+  }
+  .tok-btn.selected {
+    background: var(--green-dim); border-color: var(--green);
+  }
+  .tok-sym { font-size: 13px; font-weight: 800; color: var(--text); }
+  .tok-val { font-size: 11px; font-weight: 700; color: var(--gold); margin-top: 2px; }
+  .tok-btn.selected .tok-val { color: var(--green); }
+  .tok-sub { font-size: 10px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Weight % Adjuster List */
+  .weight-row {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 7px 10px; margin-bottom: 6px; font-size: 12px;
+  }
+  .w-controls { display: flex; align-items: center; gap: 6px; }
+  .w-btn {
+    width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-weight: 800; cursor: pointer;
+  }
+
+  /* Vault Mode Chamber Pods (3 Stacked + 3 Across from Sketch) */
+  .chamber-stack { display: flex; flex-direction: column; gap: 7px; margin-bottom: 8px; }
+  .chamber-pod {
+    background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 12px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px;
+  }
+  .chamber-pod.active-pod { border-color: var(--green); background: var(--green-dim); }
+  .chamber-row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+  .pod-mini {
+    background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 6px; text-align: center; font-size: 11px;
+  }
+  .pod-mini.active-pod { border-color: var(--gold); background: var(--gold-dim); }
+
+  /* Ledger Box */
+  .ledger {
+    background: #0c0e14; border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 12px; margin: 10px 0;
+  }
+  .led-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; padding: 4px 0; }
+  .led-total { border-top: 1px solid var(--border); margin-top: 6px; padding-top: 8px; font-weight: 800; font-size: 14px; }
+  .botti-pill {
+    display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 8px;
+    border-radius: 999px; background: var(--gold-dim); color: var(--gold); border: 1px solid rgba(245,185,66,0.35);
+  }
+
+  /* Bottom Commercial & Info Pills */
+  .comm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 12px; }
+  .comm-pill {
+    background: var(--card); border: 1px dashed var(--border); color: var(--muted);
+    border-radius: 999px; padding: 9px 6px; font-size: 10px; font-weight: 700;
+    text-align: center; cursor: pointer;
+  }
+  .comm-pill.info-active {
+    border-style: solid; border-color: var(--gold); color: var(--gold); background: var(--gold-dim);
+  }
+
+  /* Growth Graph */
+  .chart-box {
+    background: #0b0d13; border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px; margin: 10px 0;
+  }
+  .stat-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .stat-tile { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; }
+  .stat-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .stat-num { font-size: 17px; font-weight: 800; margin-top: 2px; }
+
+  /* Modal */
+  .modal-bg {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+    z-index: 999; align-items: flex-end; justify-content: center; padding: 12px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-sheet {
+    background: var(--card); border: 1px solid var(--gold); border-radius: 18px;
+    width: 100%; max-width: 480px; max-height: 82vh; overflow-y: auto; padding: 16px;
+  }
+
+  /* Bottom App Nav */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; background: rgba(11,13,18,0.96);
+    border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
+    padding: 8px 6px 14px 6px; z-index: 50;
+  }
+  .nav-item {
+    color: var(--muted); text-decoration: none; font-size: 10px; font-weight: 700;
+    text-align: center; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .nav-item.active { color: var(--gold); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <!-- Top Status Bar -->
+  <div class="top-bar">
+    <div class="brand">INANNA • INDEX LAB & VAULT</div>
+    <div id="vaultBadge" class="pill-status">DOOR LOCKED</div>
+  </div>
+
+  <!-- 4-Tab Bar (Pops up once Door Opens) -->
+  <div id="topTabs" class="tab-bar">
+    <div class="tab-btn active" data-tab="incubator" onclick="switchTab('incubator')">1. INCUBATOR</div>
+    <div class="tab-btn" data-tab="lab" onclick="switchTab('lab')">2. INDEX LAB</div>
+    <div class="tab-btn" data-tab="pay" onclick="switchTab('pay')">3. PAY ($25)</div>
+    <div class="tab-btn" data-tab="vault" onclick="switchTab('vault')">4. MY VAULT</div>
+  </div>
+
+  <!-- STAGE 0: CLOSED OLD VAULT DOOR -->
+  <div id="stageDoor" class="card">
+    <div class="door-frame">
+      <img src="image_7448485.jpg" alt="Old Vault Door" onerror="this.style.background='#1a1d28'" />
+      <div class="door-overlay">
+        <span class="door-tag">OLD-SCHOOL BANK • MODERN AI GUT</span>
+        <div>
+          <div style="font-size:18px;font-weight:900;color:#fff;">UNIFIED VAULT & FIRST MINT</div>
+          <div style="font-size:12px;color:#d1d5db;">Enter your Pass Code or Gift Key to swing open the Incubation Chamber.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="warn-box">
+      ⚠️ <strong>SAVE YOUR CODE FIRST:</strong> Copy and paste your Pass Code into Apple Notes before opening—this same code re-opens your 355-Day Vault on any phone.
+    </div>
+
+    <div class="input-row">
+      <input type="text" id="doorCodeInput" placeholder="Pass Code (e.g. IN-842-910)" />
+      <button class="btn btn-dark btn-sm" style="width:auto;white-space:nowrap;" onclick="copyDoorCode()">COPY CODE</button>
+    </div>
+
+    <button class="btn btn-gold" onclick="openVaultDoor()">OPEN INCUBATION CHAMBER ➔</button>
+  </div>
+
+  <!-- TAB 1: OPEN GLOWING INCUBATOR -->
+  <div id="tab-incubator" class="hidden">
+    <div class="card">
+      <div class="door-frame">
+        <img src="image_c4821b24.jpg" alt="Glowing Golden Incubator" onerror="this.style.background='#241c0d'" />
+        <div class="door-overlay">
+          <span class="door-tag" style="border-color:var(--green);color:var(--green);">CHAMBER OPEN • BOTTI 5 ACTIVE</span>
+          <div>
+            <div style="font-size:17px;font-weight:900;color:#fff;">PIGGY INCUBATION CHAMBER</div>
+            <div style="font-size:12px;color:#e5e7eb;">Zero day-trading stress • Automated rising Core floor • $0.00 gas</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="warn-box" style="background:var(--green-dim);border-color:rgba(16,185,129,0.4);color:#a7f3d0;">
+        ⚡ <strong>BOTTI 5 PERKS ACTIVE:</strong> Your principal stays protected inside the 355-Day Vault. Even if you lose a weekly game matchup, your vault keeps maturing while weekly winners earn a share of total weekly vault gains.
+      </div>
+
+      <button class="btn btn-gold" onclick="switchTab('lab')">ENTER INDEX & FIRST MINT LAB ➔</button>
+    </div>
+  </div>
+
+  <!-- TAB 2: NEUTRAL INDEX & FIRST MINT LAB -->
+  <div id="tab-lab" class="hidden">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">SELECT ENTRY MODE</div>
+        <button class="info-circle" onclick="openInfoModal('botti')" title="Botti & Index Info">i</button>
+      </div>
+
+      <!-- Mode Toggle: Game Mode vs Vault Mode -->
+      <div class="mode-grid">
+        <div id="modeGameBtn" class="mode-box active" onclick="setLabMode('game')">
+          <div class="m-title">GAME MODE</div>
+          <div class="m-sub">Pick 6 From 11 (No ARB)</div>
+        </div>
+        <div id="modeVaultBtn" class="mode-box" onclick="setLabMode('vault')">
+          <div class="m-title">VAULT MODE</div>
+          <div class="m-sub">Auto 6-Index • Chamber Pods</div>
+        </div>
+      </div>
+
+      <!-- Team / Vault Name & Cut/Paste Logo -->
+      <div class="input-row">
+        <input type="text" id="mintNameInput" placeholder="Enter Team / Vault Name (e.g. Alpha Vault)" oninput="syncMintLabels()" />
+        <button class="info-circle" onclick="openInfoModal('difference')">i</button>
+      </div>
+      <div class="input-row">
+        <input type="text" id="mintLogoInput" placeholder="Cut/Paste Logo Image URL (Optional)" />
+      </div>
+
+      <!-- GAME MODE PANEL: Pick 6 From 11 ChamberFi Assets (Zero ARB) + % Weight -->
+      <div id="gameModePanel">
+        <div class="card-head" style="margin-top:6px;">
+          <div class="card-title" style="font-size:11px;">PICK 6 FROM 11 TOKENS (NO ARB)</div>
+          <div id="pickCounter" style="font-size:11px;font-weight:800;color:var(--green);">6 / 6 ($24.00)</div>
+        </div>
+
+        <div id="tokenGrid11" class="token-grid"></div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0;">
+          <span style="font-size:11px;color:var(--muted);font-weight:700;">CUSTOM % WEIGHTING ($24 SPLIT)</span>
+          <button class="btn btn-dark btn-sm" style="width:auto;" onclick="resetEqualWeights()">RESET EQUAL ($4.00 EA)</button>
+        </div>
+        <div id="weightList"></div>
+      </div>
+
+      <!-- VAULT MODE PANEL: Auto 6-Index & Chamber Pods (3 Stacked + 3 Across) -->
+      <div id="vaultModePanel" class="hidden">
+        <div class="card-head" style="margin-top:6px;">
+          <div class="card-title" style="font-size:11px;">VAULT INDEX • CHAMBERS</div>
+          <span id="vaultAutoTag" class="botti-pill">AUTO (NO OPTION)</span>
+        </div>
+
+        <div class="warn-box" style="margin-bottom:8px;">
+          🎯 <strong>LIQUIDITY TARGET:</strong> Botti keeps Auto Vault funds concentrated in deep-liquidity Core & Chamber zones so entries, skims, and redemptions execute cleanly without slippage.
+        </div>
+
+        <!-- 3 Stacked Pods -->
+        <div class="chamber-stack">
+          <div class="chamber-pod active-pod">
+            <span><strong>Pod 1: Core Floor</strong> (WETH • WBTC • tBTC)</span>
+            <span style="color:var(--green);font-weight:800;">$12.00 (50%)</span>
+          </div>
+          <div class="chamber-pod active-pod">
+            <span><strong>Pod 2: DeFi Blue-Chip</strong> (LINK • AAVE • UNI)</span>
+            <span style="color:var(--green);font-weight:800;">$6.00 (25%)</span>
+          </div>
+          <div class="chamber-pod active-pod">
+            <span><strong>Pod 3: Network Growth</strong> (SOL • CRV • GMX)</span>
+            <span style="color:var(--green);font-weight:800;">$6.00 (25%)</span>
+          </div>
+        </div>
+
+        <!-- 3 Across Reserve Pods -->
+        <div class="chamber-row3">
+          <div class="pod-mini active-pod"><strong>SUSHI</strong><br/><span style="color:var(--muted);">Skim Pod</span></div>
+          <div class="pod-mini active-pod"><strong>WBNB</strong><br/><span style="color:var(--muted);">Cross Pod</span></div>
+          <div class="pod-mini"><strong>OFF-SEASON</strong><br/><span style="color:var(--muted);">355d Lock</span></div>
+        </div>
+
+        <button class="btn btn-dark btn-sm" onclick="toggleVaultPodMode()">VAULT INDEX ⬅ CHANGE (AUTO / CUSTOM)</button>
+      </div>
+
+      <!-- Bottom Ledger: Token Name $24 (24x$1) + Botti First Mint $1 (1,333 @ $0.00075) -->
+      <div class="ledger">
+        <div class="led-row">
+          <span id="ledgerTeamLabel" style="color:var(--muted);">My Vault (24 × $1 Units):</span>
+          <span style="font-weight:800;color:var(--text);">$24.00</span>
+        </div>
+        <div class="led-row">
+          <span style="color:var(--muted);">First Mint (Botti Movable Rate):</span>
+          <span class="botti-pill" id="bottiMintPill">1,333.33 @ $0.00075 ($1.00)</span>
+        </div>
+        <div class="led-row led-total">
+          <span>TOTAL PACKAGE:</span>
+          <span style="color:var(--green);">$25.00 USDC</span>
+        </div>
+      </div>
+
+      <button class="btn btn-gold" onclick="mintAndProceed()">MINT & PROCEED TO PAY ($25) ➔</button>
+
+      <!-- Bottom Row of Pills: 2 Commercial Reserved + 1 One-Time Read Info -->
+      <div class="comm-grid">
+        <div class="comm-pill" onclick="openInfoModal('comm1')">[ COMMERCIAL 1 ]</div>
+        <div class="comm-pill" onclick="openInfoModal('comm2')">[ COMMERCIAL 2 ]</div>
+        <div class="comm-pill info-active" onclick="openInfoModal('proscons')">VAULT PROS & CONS</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: PAY ($25 / $1 TO 0xc372...bb88) -->
+  <div id="tab-pay" class="hidden">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">FUND VAULT & FIRST MINT</div>
+        <span class="botti-pill">$0.00 NETWORK FEE</span>
+      </div>
+
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+        Settles directly in USDC on Base/Optimism to your receiving safe:
+        <div style="font-family:monospace;color:var(--gold);font-size:11px;margin-top:4px;word-break:break-all;">0xc37255763d55818e8ce6af9c0563e707b3d6bb88</div>
+      </div>
+
+      <button class="btn btn-green" style="margin-bottom:8px;" onclick="triggerCheckout(25)">CARD PAY $25.00 (APPLE / DEBIT) ➔</button>
+      <button class="btn btn-gold" style="margin-bottom:8px;" onclick="triggerCheckout(1)">CARD PAY $1.00 MINT / COIN ➔</button>
+      <button class="btn btn-dark" style="margin-bottom:10px;" onclick="toggleDirectQr()">DEPOSIT USDC DIRECT (QR / COPY)</button>
+
+      <div id="directQrBox" class="hidden" style="text-align:center;padding:12px;background:#fff;border-radius:12px;margin-bottom:10px;">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=0xc37255763d55818e8ce6af9c0563e707b3d6bb88" alt="USDC QR" style="width:160px;height:160px;" />
+        <div style="color:#111;font-size:11px;font-weight:800;margin-top:6px;">USDC (BASE / OPTIMISM)</div>
+      </div>
+
+      <button class="btn btn-dark" onclick="activateVaultSession()">CONFIRM & ENTER 355-DAY VAULT ➔</button>
+    </div>
+  </div>
+
+  <!-- TAB 4: 355-DAY MATURING VAULT, LIVE GRAPH & BORROW FROM SELF -->
+  <div id="tab-vault" class="hidden">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">355-DAY MATURING VAULT</div>
+        <span class="pill-status unlocked">LOCK ACTIVE • $0 GAS</span>
+      </div>
+
+      <!-- Total Deposit vs Core Balance (Off-Balance Index Tokens Hidden) -->
+      <div class="stat-pair">
+        <div class="stat-tile">
+          <div class="stat-lbl">Total Deposit</div>
+          <div class="stat-num" id="dispDeposit" style="color:var(--text);">$25.00</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-lbl">Core Vault Balance</div>
+          <div class="stat-num" id="dispCore" style="color:var(--green);">$25.00</div>
+        </div>
+      </div>
+
+      <!-- Live Core Growth Chart -->
+      <div class="chart-box">
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:6px;">
+          <span style="color:var(--muted);font-weight:700;">LIVE RISING CORE FLOOR (80% ANCHOR)</span>
+          <span style="color:var(--green);font-weight:800;">+14.2% PROJ.</span>
+        </div>
+        <svg viewBox="0 0 320 95" style="width:100%;height:88px;overflow:visible;">
+          <defs>
+            <linearGradient id="gFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#10b981" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#10b981" stop-opacity="0.0"/>
+            </linearGradient>
+          </defs>
+          <path d="M0,78 L55,72 L110,64 L165,55 L220,42 L275,28 L320,16 L320,90 L0,90 Z" fill="url(#gFill)"/>
+          <polyline fill="none" stroke="#10b981" stroke-width="3" points="0,78 55,72 110,64 165,55 220,42 275,28 320,16"/>
+          <line x1="0" y1="78" x2="320" y2="78" stroke="#4b5563" stroke-dasharray="4,4" stroke-width="1.5"/>
+        </svg>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);">
+          <span>Day 1 ($25.00)</span>
+          <span>Day 180</span>
+          <span>Day 355 Maturity</span>
+        </div>
+      </div>
+
+      <!-- Borrow From Yourself (30% Starter Tier Scaling Upward) -->
+      <div style="background:var(--card-2);border:1px solid var(--border);border-radius:12px;padding:12px;">
+        <div class="card-head" style="margin-bottom:6px;">
+          <div class="card-title" style="font-size:11px;color:var(--gold);">BORROW FROM YOURSELF (LOCKED ONLY)</div>
+          <span id="borrowTierBadge" class="botti-pill">30% TIER</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
+          Available USDC Credit Line: <strong id="borrowAvail" style="color:var(--text);">$7.50</strong> • Active Draw: <strong id="borrowDrawn" style="color:var(--gold);">$0.00</strong>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn btn-gold btn-sm" onclick="drawBorrow()">DRAW USDC</button>
+          <button class="btn btn-dark btn-sm" onclick="repayBorrow()">REPAY USDC</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Info Modal -->
+<div id="infoModal" class="modal-bg" onclick="if(event.target===this)closeInfoModal()">
+  <div class="modal-sheet">
+    <div class="card-head">
+      <div id="modalTitle" class="card-title" style="color:var(--gold);">VAULT & BOTTI GUIDE</div>
+      <button class="btn btn-dark btn-sm" style="width:auto;" onclick="closeInfoModal()">CLOSE</button>
+    </div>
+    <div id="modalBody" style="font-size:13px;color:#e5e7eb;line-height:1.55;"></div>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+  <a href="invite.html" class="nav-item"><span>🐷</span><span>PIGGY</span></a>
+  <a href="app-hub.html" class="nav-item"><span>🎁</span><span>GIFT / $1</span></a>
+  <a href="endzone-survivor.html" class="nav-item"><span>🏈</span><span>SURVIVOR</span></a>
+  <a href="unified-lab.html" class="nav-item active"><span>⚗️</span><span>INDEX LAB</span></a>
+</div>
+
+<script>
+  const RECEIVING_WALLET = "0xc37255763d55818e8ce6af9c0563e707b3d6bb88";
+  const RAILWAY_URL = "https://inanna-bot-production.up.railway.app/onramp-session";
+
+  // Movable Botti Mint parameters (adjustable in Store Dashboard)
+  let mintTokenPrice = 0.00075; // $1 / 0.00075 = 1,333.33 tokens
+
+  // 11 ChamberFi Non-ARB Assets
+  const TOKENS_11 = [
+    { sym: "WETH", name: "Wrapped ETH" },
+    { sym: "WBTC", name: "Wrapped BTC" },
+    { sym: "tBTC", name: "Threshold BTC" },
+    { sym: "SOL", name: "Solana" },
+    { sym: "LINK", name: "Chainlink" },
+    { sym: "AAVE", name: "Aave" },
+    { sym: "UNI", name: "Uniswap" },
+    { sym: "CRV", name: "Curve" },
+    { sym: "GMX", name: "GMX" },
+    { sym: "SUSHI", name: "SushiSwap" },
+    { sym: "WBNB", name: "Wrapped BNB" }
+  ];
+
+  let labMode = "game";
+  let vaultPodCustom = false;
+  let selectedSyms = ["WETH", "WBTC", "tBTC", "SOL", "LINK", "AAVE"];
+  let weights = { WETH: 4, WBTC: 4, tBTC: 4, SOL: 4, LINK: 4, AAVE: 4 };
+  let depositTotal = 25.00;
+  let borrowedAmt = 0.00;
+
+  function init() {
+    const savedCode = localStorage.getItem("inanna_lab_code") || ("IN-" + Math.floor(100 + Math.random()*900) + "-" + Math.floor(100 + Math.random()*900));
+    document.getElementById("doorCodeInput").value = savedCode;
+    localStorage.setItem("inanna_lab_code", savedCode);
+
+    const savedName = localStorage.getItem("inanna_team_name") || "";
+    if (savedName) document.getElementById("mintNameInput").value = savedName;
+
+    renderTokenGrid();
+    updateMintPill();
+  }
+
+  function copyDoorCode() {
+    const val = document.getElementById("doorCodeInput").value.trim();
+    if (!val) return;
+    navigator.clipboard?.writeText(val);
+    alert("Saved to clipboard: " + val + "\nPaste this into Apple Notes before opening!");
+  }
+
+  function openVaultDoor() {
+    const code = document.getElementById("doorCodeInput").value.trim();
+    if (!code) { alert("Please enter or generate a Pass Code first."); return; }
+    localStorage.setItem("inanna_lab_code", code);
+    document.getElementById("stageDoor").classList.add("hidden");
+    document.getElementById("topTabs").classList.add("visible");
+    const badge = document.getElementById("vaultBadge");
+    badge.textContent = "CHAMBER OPEN";
+    badge.classList.add("unlocked");
+    switchTab("incubator");
+  }
+
+  function switchTab(tabName) {
+    ["incubator", "lab", "pay", "vault"].forEach(t => {
+      document.getElementById("tab-" + t).classList.add("hidden");
+    });
+    document.getElementById("tab-" + tabName).classList.remove("hidden");
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.tab === tabName);
+    });
+  }
+
+  function setLabMode(mode) {
+    labMode = mode;
+    document.getElementById("modeGameBtn").classList.toggle("active", mode === "game");
+    document.getElementById("modeVaultBtn").classList.toggle("active", mode === "vault");
+    document.getElementById("gameModePanel").classList.toggle("hidden", mode !== "game");
+    document.getElementById("vaultModePanel").classList.toggle("hidden", mode !== "vault");
+    syncMintLabels();
+  }
+
+  function toggleVaultPodMode() {
+    vaultPodCustom = !vaultPodCustom;
+    document.getElementById("vaultAutoTag").textContent = vaultPodCustom ? "CUSTOM CHAMBER VIEW" : "AUTO (NO OPTION)";
+  }
+
+  function syncMintLabels() {
+    const raw = document.getElementById("mintNameInput").value.trim();
+    localStorage.setItem("inanna_team_name", raw);
+    const label = raw || (labMode === "game" ? "My Team" : "My Vault");
+    document.getElementById("ledgerTeamLabel").textContent = label + " (24 × $1 Units):";
+    renderTokenGrid();
+  }
+
+  function toggleToken(sym) {
+    const idx = selectedSyms.indexOf(sym);
+    if (idx >= 0) {
+      selectedSyms.splice(idx, 1);
+      delete weights[sym];
+    } else {
+      if (selectedSyms.length >= 6) {
+        alert("Maximum 6 tokens selected. Tap a green token to swap it out.");
+        return;
+      }
+      selectedSyms.push(sym);
+      weights[sym] = 4;
+    }
+    if (selectedSyms.length === 6) resetEqualWeights();
+    else renderTokenGrid();
+  }
+
+  function resetEqualWeights() {
+    selectedSyms.forEach(s => weights[s] = 4);
+    renderTokenGrid();
+  }
+
+  function adjustWeight(sym, delta) {
+    const cur = weights[sym] || 4;
+    const next = cur + delta;
+    if (next < 1 || next > 19) return;
+    // Borrow/return $1 from another selected token to keep total locked at $24
+    const other = selectedSyms.find(s => s !== sym && (weights[s] - delta) >= 1);
+    if (!other) return;
+    weights[sym] = next;
+    weights[other] -= delta;
+    renderTokenGrid();
+  }
+
+  function renderTokenGrid() {
+    const grid = document.getElementById("tokenGrid11");
+    const teamLabel = document.getElementById("mintNameInput").value.trim() || "My Team";
+    let sum = 0;
+    selectedSyms.forEach(s => sum += (weights[s] || 4));
+    document.getElementById("pickCounter").textContent = `${selectedSyms.length} / 6 ($${sum.toFixed(2)})`;
+
+    grid.innerHTML = TOKENS_11.map(t => {
+      const isSel = selectedSyms.includes(t.sym);
+      const val = weights[t.sym] || 4;
+      const pct = Math.round((val / 24) * 100);
+      return `
+        <div class="tok-btn ${isSel ? 'selected' : ''}" onclick="toggleToken('${t.sym}')">
+          <div class="tok-sym">${t.sym}</div>
+          <div class="tok-val">${isSel ? '$' + val.toFixed(2) + ' (' + pct + '%)' : 'Tap'}</div>
+          <div class="tok-sub">${isSel ? teamLabel : t.name}</div>
+        </div>
+      `;
+    }).join("");
+
+    const wList = document.getElementById("weightList");
+    wList.innerHTML = selectedSyms.map(s => {
+      const val = weights[s] || 4;
+      const pct = Math.round((val / 24) * 100);
+      return `
+        <div class="weight-row">
+          <span><strong>${s}</strong> • ${teamLabel}</span>
+          <div class="w-controls">
+            <button class="w-btn" onclick="adjustWeight('${s}', -1)">-</button>
+            <span style="min-width:74px;text-align:center;color:var(--gold);font-weight:800;">$${val.toFixed(2)} (${pct}%)</span>
+            <button class="w-btn" onclick="adjustWeight('${s}', 1)">+</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function updateMintPill() {
+    const qty = (1 / mintTokenPrice).toFixed(2);
+    document.getElementById("bottiMintPill").textContent = `${qty} @ $${mintTokenPrice} ($1.00)`;
+  }
+
+  function mintAndProceed() {
+    if (labMode === "game" && selectedSyms.length !== 6) {
+      alert("Please select 6 tokens from the 11-token pool first.");
+      return;
+    }
+    switchTab("pay");
+  }
+
+  async function triggerCheckout(usdAmount) {
+    const fallbackUrl = `https://pay.coinbase.com/buy/select-asset?addresses=${encodeURIComponent(JSON.stringify({[RECEIVING_WALLET]:["base","optimism"]}))}&assets=${encodeURIComponent(JSON.stringify(["USDC"]))}&presetFiatAmount=${usdAmount}&fiatCurrency=USD`;
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 3500);
+      const res = await fetch(RAILWAY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ address: RECEIVING_WALLET, amount: usdAmount, asset: "USDC", network: "base" }),
+        signal: ctrl.signal
+      });
+      clearTimeout(timer);
+      const data = await res.json();
+      window.open(data.url || fallbackUrl, "_blank");
+    } catch (e) {
+      window.open(fallbackUrl, "_blank");
+    }
+  }
+
+  function toggleDirectQr() {
+    document.getElementById("directQrBox").classList.toggle("hidden");
+  }
+
+  function activateVaultSession() {
+    updateVaultStats();
+    switchTab("vault");
+  }
+
+  function getBorrowPct() {
+    if (depositTotal >= 500) return 0.50;
+    if (depositTotal >= 100) return 0.40;
+    return 0.30; // Starts at 30%, scales up with larger balances
+  }
+
+  function updateVaultStats() {
+    const pct = getBorrowPct();
+    const maxCredit = depositTotal * pct;
+    const avail = Math.max(0, maxCredit - borrowedAmt);
+    document.getElementById("dispDeposit").textContent = "$" + depositTotal.toFixed(2);
+    document.getElementById("dispCore").textContent = "$" + depositTotal.toFixed(2);
+    document.getElementById("borrowTierBadge").textContent = Math.round(pct * 100) + "% TIER";
+    document.getElementById("borrowAvail").textContent = "$" + avail.toFixed(2);
+    document.getElementById("borrowDrawn").textContent = "$" + borrowedAmt.toFixed(2);
+  }
+
+  function drawBorrow() {
+    const maxCredit = depositTotal * getBorrowPct();
+    if (borrowedAmt >= maxCredit) {
+      alert("Credit limit reached for your current tier (" + Math.round(getBorrowPct()*100) + "% LTV).");
+      return;
+    }
+    borrowedAmt = maxCredit;
+    updateVaultStats();
+    alert("Drew $" + borrowedAmt.toFixed(2) + " USDC against your locked 355-Day Vault! Auto-repays from Botti 5 profit skims.");
+  }
+
+  function repayBorrow() {
+    borrowedAmt = 0;
+    updateVaultStats();
+  }
+
+  function openInfoModal(topic) {
+    const title = document.getElementById("modalTitle");
+    const body = document.getElementById("modalBody");
+    if (topic === "botti" || topic === "difference") {
+      title.textContent = "BOTTI COMMANDS & VAULT VS. CRYPTO BUY";
+      body.innerHTML = `
+        <p><strong>1. Botti Automated Commands:</strong> Botti 5 watches volatility bands—skimming <strong>+12% to +15%</strong> spikes to lock <strong>60%</strong> permanently into your Core Floor (WETH + WBTC + tBTC) and rotating <strong>40%</strong> into <strong>-8% to -10%</strong> dip reloads.</p>
+        <p><strong>2. Advantage of Crypto Index Buy:</strong> You own real on-chain network assets across deep-liquidity pools rather than leaving idle cash losing purchasing power.</p>
+        <p><strong>3. Difference of a Vault Buy:</strong> A single spot crypto buy leaves you exposed to emotional panic-selling. A <strong>355-Day Maturing Vault</strong> locks your Core floor, piles extra shares on dips, and unlocks a <strong>30%+ Borrow From Yourself</strong> credit line.</p>
+      `;
+    } else if (topic === "proscons") {
+      title.textContent = "INDEX VAULT PROS, CONS & INCUBATION TASKS";
+      body.innerHTML = `
+        <p><strong>Pros (Strengthened):</strong> Automated dip-reloading, rising Core floor (never sells core), $0.00 user gas fees, principal protection even on losing weekly games, and 30%+ self-loan liquidity.</p>
+        <p><strong>Honest Cons:</strong> Requires 355-day lock discipline and market prices fluctuate short-term.</p>
+        <p><strong>What Drives Growth vs. What Doesn't:</strong> Driven by network liquidity and volatility band skims—<em>not</em> risky leverage or emotional day-trading.</p>
+        <p><strong>Botti's Standard Incubation Tasks:</strong> Daily band monitoring, gas reserve balancing, Core floor ratcheting, and automatic self-loan paydowns.</p>
+      `;
+    } else {
+      title.textContent = "RESERVED COMMERCIAL PARTNER SLOT";
+      body.innerHTML = `<p>This slot is reserved for upcoming partner campaigns, off-season sponsors, or custom community index drops.</p>`;
+    }
+    document.getElementById("infoModal").classList.add("open");
+  }
+
+  function closeInfoModal() {
+    document.getElementById("infoModal").classList.remove("open");
+  }
+
+  init();
+</script>
+</body>
+</html>
